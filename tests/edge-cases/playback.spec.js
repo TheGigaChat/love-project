@@ -16,7 +16,7 @@ test('late scroll updates do not pause touch playback', async ({ page }) => {
   await page.goto('/');
   await startButton(page).tap();
   await expect.poll(() => scrollPosition(page)).toBeGreaterThan(30);
-  await expect(playbackButton(page)).toHaveText('Пауза');
+  await expect(playbackButton(page)).toHaveAccessibleName('Пауза');
 });
 
 test('the fixed music button toggles the current chapter soundtrack', async ({ page }) => {
@@ -57,7 +57,7 @@ test('the fixed music button toggles the current chapter soundtrack', async ({ p
   await expect(musicToggle).toHaveText('Выключить музыку');
   await expect.poll(() => playhead(first)).toBeGreaterThan(0.2);
   await expect(second).toHaveJSProperty('paused', true);
-  await expect(playback).toHaveText('Продолжить');
+  await expect(playback).toHaveAccessibleName('Продолжить');
 
   await musicToggle.tap();
   const stoppedAt = await playhead(first);

@@ -4,7 +4,6 @@ const scrollKeys = new Set([
 
 export function setUpPlayback({ start, control, status, openingPhoto }) {
   const startLabel = start.querySelector('[data-label]');
-  const controlLabel = control.querySelector('[data-label]');
   const finePointer = window.matchMedia('(pointer: fine)');
   let playing = false;
   let frame = 0;
@@ -14,8 +13,9 @@ export function setUpPlayback({ start, control, status, openingPhoto }) {
   let touchStartY;
 
   function updateControls(label) {
-    startLabel.textContent = label;
-    controlLabel.textContent = label;
+    startLabel.hidden = true;
+    start.setAttribute('aria-label', label);
+    control.setAttribute('aria-label', label);
     start.dataset.playing = playing;
     control.dataset.playing = playing;
   }

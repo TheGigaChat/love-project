@@ -188,7 +188,12 @@ h1, h2, h3, p, figure { margin: 0; }
   pointer-events: auto;
 }
 
-.playback-control { flex-shrink: 0; min-width: 7.7rem; }
+.cover__start[data-playing], .playback-control {
+  flex-shrink: 0;
+  width: 3.15rem;
+  min-width: 3.15rem;
+  padding-inline: 0;
+}
 
 .music-toggle {
   padding-inline: 0.75rem;

@@ -32,7 +32,9 @@ test('Start, Pause and Resume work with swipes in either direction', async ({ pa
   await expect.poll(() => scrollPosition(page)).toBeGreaterThan(20);
   await expect(music).toHaveJSProperty('paused', false);
   await playback.tap();
-  await expect(playback).toHaveText('Продолжить');
+  await expect(playback).toHaveAccessibleName('Продолжить');
+  await expect(playback).toHaveText('');
+  await expect(page.locator('[data-start] [data-label]')).toBeHidden();
   const pausedAt = await scrollPosition(page);
   const audioAt = await playhead(music);
   await expect.poll(() => playhead(music)).toBeGreaterThan(audioAt + 0.15);
@@ -41,14 +43,14 @@ test('Start, Pause and Resume work with swipes in either direction', async ({ pa
   await playback.tap();
   await expect.poll(() => scrollPosition(page)).toBeGreaterThan(pausedAt + 10);
   await swipe(page, 620, 370);
-  await expect(playback).toHaveText('Продолжить');
+  await expect(playback).toHaveAccessibleName('Продолжить');
   const afterForwardSwipe = await scrollPosition(page);
   expect(afterForwardSwipe).toBeGreaterThan(pausedAt + 100);
 
   await playback.tap();
   await expect.poll(() => scrollPosition(page)).toBeGreaterThan(afterForwardSwipe + 10);
   await swipe(page, 320, 520);
-  await expect(playback).toHaveText('Продолжить');
+  await expect(playback).toHaveAccessibleName('Продолжить');
   expect(await scrollPosition(page)).toBeLessThan(afterForwardSwipe - 60);
   await expect(music).toHaveJSProperty('paused', false);
 });
