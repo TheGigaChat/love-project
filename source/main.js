@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { setUpInkBleed } from './ink-bleed.js';
 import { setUpPlayback } from './playback.js';
 import { setUpSoundtrack } from './soundtrack.js';
 
@@ -8,6 +9,7 @@ gsap.registerPlugin(ScrollTrigger);
 const start = document.querySelector('[data-start]');
 const playbackControl = document.querySelector('[data-playback]');
 const status = document.querySelector('[data-playback-status]');
+const chapterOne = document.querySelector('#month-one');
 const chapterTwo = document.querySelector('#month-two');
 
 function activateOpeningControl() {
@@ -72,7 +74,7 @@ function selectChapterSoundtrack(trigger) {
   soundtrack.select(month);
 }
 
-const chapterCues = [document.querySelector('#month-one'), chapterTwo].map((chapter) => ScrollTrigger.create({
+const chapterCues = [chapterOne, chapterTwo].map((chapter) => ScrollTrigger.create({
   trigger: chapter,
   start: 'top center',
   end: 'max',
@@ -98,6 +100,8 @@ motion.add('(prefers-reduced-motion: no-preference)', () => {
     .fromTo(entrance, { clipPath: 'inset(8% 6% 0% 6% round 28px)' },
       { clipPath: 'inset(0% 0% 0% 0% round 0px)' })
     .fromTo(photo, { scale: 1.16 }, { scale: 1 }, '<');
+
+  return setUpInkBleed(start.closest('.cover'), chapterOne);
 });
 
 const clip = document.querySelector('[data-memory-clip]');

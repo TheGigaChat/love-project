@@ -266,7 +266,19 @@ h1, h2, h3, p, figure { margin: 0; }
   line-height: 1.2;
 }
 
-.chapter-one { background: var(--paper); }
+.chapter-one {
+  position: relative;
+  background: #e0cef0;
+}
+
+.chapter-one__ink-bleed {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  width: 100%;
+  display: block;
+  pointer-events: none;
+}
 
 .chapter-one__opening {
   display: grid;
