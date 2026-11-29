@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#f0eaf8">
+    <meta name="theme-color" content="#08070a">
     <meta name="description" content="История о нас, месяц за месяцем.">
     <title>Те самые мелочи — история о нас</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='16' y='25' font-size='27' text-anchor='middle' fill='%23523271'%3E♥%3C/text%3E%3C/svg%3E">
@@ -13,31 +13,16 @@
   <body>
     <main>
       <section class="cover" aria-labelledby="cover-title">
-        <header class="masthead shell">
-          <span class="wordmark"><span aria-hidden="true">♡</span> Для нас</span>
-          <a class="read-link" href="#month-one">Читать в своём темпе <span aria-hidden="true">↓</span></a>
-        </header>
-
-        <div class="cover__layout shell">
-          <div class="cover__copy">
-            <p class="eyebrow">Дневник воспоминаний</p>
-            <h1 id="cover-title">Те самые <em>мелочи.</em></h1>
-            <p class="cover__description">История о нас, месяц за месяцем.</p>
-            <button class="play-button cover__start" type="button" data-start disabled>
-              <span class="play-icon" aria-hidden="true"></span>
-              <span data-label>Загрузка…</span>
-            </button>
-            <noscript><p>Пролистай вниз, чтобы читать дальше.</p></noscript>
-          </div>
-
-          <figure class="cover__figure">
-            <div class="cover__frame">
-              <img class="cover__photo" src="/media/test-data/photo/test-month1.webp" width="1050" height="1400"
-                fetchpriority="high" alt="Парень в очках в холле с тёплым светом" data-opening-photo>
-            </div>
-            <figcaption><span>Из первой главы</span><span aria-hidden="true">01</span></figcaption>
-          </figure>
-        </div>
+        <h1 id="cover-title">Вход только<br>для Ариши</h1>
+        <button class="play-button cover__start" type="button" data-start disabled>
+          <span class="play-icon" aria-hidden="true"></span>
+          <span class="sr-only" data-label>Загрузка…</span>
+        </button>
+        <p class="cover__hint">
+          <span>Лучше в наушниках</span>
+          <span class="headphone-icon" aria-hidden="true"></span>
+        </p>
+        <noscript><p>Пролистай вниз, чтобы читать дальше.</p></noscript>
       </section>
 
       <article id="month-one" class="chapter-one" aria-labelledby="month-one-title">
@@ -48,8 +33,8 @@
             <p class="story-copy">У каждой истории есть начало. На этой странице пока только знакомое лицо и один самый обычный день.</p>
           </div>
           <figure class="chapter-one__figure">
-            <img src="/media/test-data/photo/test-month1.webp" width="1050" height="1400" loading="lazy" decoding="async"
-              alt="Портрет в холле с изогнутыми светильниками на потолке">
+            <img src="/media/test-data/photo/test-month1.webp" width="1050" height="1400" fetchpriority="high" decoding="async"
+              alt="Портрет в холле с изогнутыми светильниками на потолке" data-opening-photo>
             <figcaption class="eyebrow">Первый снимок</figcaption>
           </figure>
         </section>
