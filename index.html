@@ -14,10 +14,13 @@
     <main>
       <section class="cover" aria-labelledby="cover-title">
         <h1 id="cover-title">Вход только<br>для Ариши</h1>
-        <button class="play-button cover__start" type="button" data-start disabled>
-          <span class="play-icon" aria-hidden="true"></span>
-          <span class="sr-only" data-label>Загрузка…</span>
-        </button>
+        <div class="cover__control">
+          <span class="cover__afterglow" aria-hidden="true"><span class="play-icon"></span></span>
+          <button class="play-button cover__start" type="button" data-start disabled>
+            <span class="play-icon" aria-hidden="true"></span>
+            <span class="sr-only" data-label>Загрузка…</span>
+          </button>
+        </div>
         <p class="cover__hint">
           <span>Лучше в наушниках</span>
           <span class="headphone-icon" aria-hidden="true"></span>
@@ -88,10 +91,10 @@
 
     <div class="playback-controls">
       <button class="play-button music-toggle" type="button" data-music-toggle hidden>Выключить музыку</button>
-      <button class="play-button playback-control" type="button" data-playback aria-label="Пауза" hidden>
-        <span class="play-icon" aria-hidden="true"></span>
-      </button>
     </div>
+    <button class="play-button playback-control" type="button" data-playback aria-label="Пауза" hidden>
+      <span class="play-icon" aria-hidden="true"></span>
+    </button>
     <p class="sr-only" role="status" data-playback-status></p>
   </body>
 </html>

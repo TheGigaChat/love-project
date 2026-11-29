@@ -6,15 +6,57 @@ import { setUpSoundtrack } from './soundtrack.js';
 gsap.registerPlugin(ScrollTrigger);
 
 const start = document.querySelector('[data-start]');
+const playbackControl = document.querySelector('[data-playback]');
 const status = document.querySelector('[data-playback-status]');
 const chapterTwo = document.querySelector('#month-two');
 
+function activateOpeningControl() {
+  if (playbackControl.hidden) return;
+  const focused = document.activeElement === start;
+  const origin = start.parentElement;
+  origin.dataset.started = 'true';
+  if (focused) playbackControl.focus({ preventScroll: true });
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const glow = origin.querySelector('.cover__afterglow');
+  const ease = gsap.parseEase('expo.inOut');
+
+  function positionControl({ progress }) {
+    const at = ease(progress);
+    const remaining = 1 - at;
+    const box = origin.getBoundingClientRect();
+    const centerX = playbackControl.offsetLeft + playbackControl.offsetWidth / 2;
+    const centerY = playbackControl.offsetTop + playbackControl.offsetHeight / 2;
+    gsap.set(playbackControl, {
+      x: (box.left + box.width / 2 - centerX) * remaining,
+      y: (box.top + box.height / 2 - centerY) * remaining,
+      scale: 1 + (box.width / playbackControl.offsetWidth - 1) * remaining,
+      '--control-fill': at,
+    });
+    gsap.set(glow, {
+      opacity: 0.65 * (1 - progress),
+      scale: 1 + 1.25 * progress,
+      filter: `blur(${8 + 34 * progress}px)`,
+    });
+  }
+
+  const cue = ScrollTrigger.create({
+    start: 0,
+    end: () => Math.round(origin.closest('.cover').offsetHeight * 0.28),
+    onUpdate: positionControl,
+    onRefresh: positionControl,
+  });
+  positionControl(cue);
+}
+
 setUpPlayback({
   start,
-  control: document.querySelector('[data-playback]'),
+  control: playbackControl,
   status,
   openingPhoto: document.querySelector('[data-opening-photo]'),
 });
+
+start.addEventListener('click', activateOpeningControl, { once: true });
 
 const soundtrack = setUpSoundtrack({
   start,

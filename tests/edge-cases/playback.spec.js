@@ -32,10 +32,9 @@ test('the fixed music button toggles the current chapter soundtrack', async ({ p
   await expect(first).toHaveJSProperty('paused', false);
   await expect(second).toHaveJSProperty('paused', true);
   await playback.tap();
-  const [stopBox, playbackBox] = await Promise.all([musicToggle.boundingBox(), playback.boundingBox()]);
+  const stopBox = await musicToggle.boundingBox();
   expect(stopBox.x).toBeGreaterThanOrEqual(0);
-  expect(stopBox.y).toBe(playbackBox.y);
-  expect(stopBox.x + stopBox.width).toBeLessThan(playbackBox.x);
+  expect(stopBox.x + stopBox.width).toBeLessThanOrEqual(320);
 
   await placeMonthTwo(page, 0.25);
   await expect(second).toHaveJSProperty('paused', false);
@@ -64,6 +63,34 @@ test('the fixed music button toggles the current chapter soundtrack', async ({ p
   await expect(first).toHaveJSProperty('paused', true);
   await musicToggle.tap();
   await expect.poll(() => playhead(first)).toBeGreaterThan(stoppedAt + 0.1);
+});
+
+test('the opening control and its separate glow follow scroll in both directions', async ({ page }) => {
+  await page.goto('/');
+  const start = startButton(page);
+  await expect(start).toBeEnabled();
+  const origin = await start.boundingBox();
+  const playback = playbackButton(page);
+  const glow = page.locator('.cover__afterglow');
+
+  await start.tap();
+  await expect(page.locator('[data-start]')).toBeHidden();
+  await playback.tap();
+  await page.evaluate(() => window.scrollTo(0, 120));
+  await expect.poll(async () => (await playback.boundingBox()).x).toBeGreaterThan(origin.x + 20);
+  const expandedGlow = await glow.boundingBox();
+  expect(expandedGlow.width).toBeGreaterThan(origin.width);
+  expect(expandedGlow.x + expandedGlow.width / 2).toBeCloseTo(origin.x + origin.width / 2);
+
+  await page.evaluate(() => window.scrollTo(0, 300));
+  await expect(glow).toHaveCSS('opacity', '0');
+  await expect.poll(async () => (await playback.boundingBox()).y).toBeLessThan(35);
+  const corner = await playback.boundingBox();
+  expect(corner.x + corner.width).toBeGreaterThan(360);
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(async () => Math.abs((await playback.boundingBox()).y - origin.y)).toBeLessThan(2);
+  await expect(playback).toHaveAccessibleName('Продолжить');
 });
 
 test('scrolling back through the exact music boundary restores the first track', async ({ page }) => {
