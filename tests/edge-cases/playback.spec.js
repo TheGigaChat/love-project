@@ -25,17 +25,19 @@ test('the fixed music button toggles the current chapter soundtrack', async ({ p
   const musicToggle = page.locator('[data-music-toggle]');
   const playback = playbackButton(page);
   const first = tracks(page).nth(0);
-  const second = tracks(page).nth(2);
+  const second = tracks(page).nth(1);
   await expect(musicToggle).toBeHidden();
   await startButton(page).tap();
   await expect(musicToggle).toHaveText('Выключить музыку');
-  await expect(first).toHaveJSProperty('paused', false);
+  await expect(first).toHaveJSProperty('paused', true);
   await expect(second).toHaveJSProperty('paused', true);
   await playback.tap();
   const stopBox = await musicToggle.boundingBox();
   expect(stopBox.x).toBeGreaterThanOrEqual(0);
   expect(stopBox.x + stopBox.width).toBeLessThanOrEqual(320);
 
+  await page.locator('#month-one').evaluate((chapter) => chapter.scrollIntoView());
+  await expect(first).toHaveJSProperty('paused', false);
   await placeMonthTwo(page, 0.25);
   await expect(second).toHaveJSProperty('paused', false);
   await expect(first).toHaveJSProperty('paused', false);
@@ -51,7 +53,7 @@ test('the fixed music button toggles the current chapter soundtrack', async ({ p
   await expect(second).toHaveJSProperty('paused', true);
 
   await playback.tap();
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.locator('#month-one').evaluate((chapter) => chapter.scrollIntoView());
   await musicToggle.tap();
   await expect(musicToggle).toHaveText('Выключить музыку');
   await expect.poll(() => playhead(first)).toBeGreaterThan(0.2);
@@ -101,8 +103,8 @@ test('scrolling back through the exact music boundary restores the first track',
   const boundary = await page.locator('#month-two').evaluate((chapter) =>
     Math.round(chapter.getBoundingClientRect().top + window.scrollY - window.innerHeight / 2),
   );
-  const first = tracks(page).nth(1);
-  const second = tracks(page).nth(2);
+  const first = tracks(page).nth(0);
+  const second = tracks(page).nth(1);
   const moveTo = (position) => page.evaluate(async (y) => {
     window.scrollTo(0, y);
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));

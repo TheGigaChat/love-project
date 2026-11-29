@@ -69,7 +69,7 @@ const soundtrack = setUpSoundtrack({
 
 function selectChapterSoundtrack(trigger) {
   const month = chapterCues.findLastIndex((cue) => cue.progress > 0);
-  soundtrack.select(month + 1);
+  soundtrack.select(month);
 }
 
 const chapterCues = [document.querySelector('#month-one'), chapterTwo].map((chapter) => ScrollTrigger.create({

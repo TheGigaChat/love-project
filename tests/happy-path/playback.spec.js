@@ -30,14 +30,13 @@ test('Start, Pause and Resume work with swipes in either direction', async ({ pa
 
   await startButton(page).tap();
   await expect.poll(() => scrollPosition(page)).toBeGreaterThan(20);
-  await expect(music).toHaveJSProperty('paused', false);
+  await expect(music).toHaveJSProperty('paused', true);
   await playback.tap();
   await expect(playback).toHaveAccessibleName('Продолжить');
   await expect(playback).toHaveText('');
   await expect(page.locator('[data-start] [data-label]')).toBeHidden();
   const pausedAt = await scrollPosition(page);
-  const audioAt = await playhead(music);
-  await expect.poll(() => playhead(music)).toBeGreaterThan(audioAt + 0.15);
+  await expect(music).toHaveJSProperty('paused', true);
   expect(await scrollPosition(page)).toBe(pausedAt);
 
   await playback.tap();
@@ -52,7 +51,6 @@ test('Start, Pause and Resume work with swipes in either direction', async ({ pa
   await swipe(page, 320, 520);
   await expect(playback).toHaveAccessibleName('Продолжить');
   expect(await scrollPosition(page)).toBeLessThan(afterForwardSwipe - 60);
-  await expect(music).toHaveJSProperty('paused', false);
 });
 
 test('the muted inline clip plays only while in view', async ({ page }) => {
@@ -92,7 +90,7 @@ test('the visual entrance follows scroll in both directions', async ({ page }) =
   await expect.poll(clipPath).toBe(entrancePath);
 });
 
-test('the soundtrack fades in and crossfades with the chapter', async ({ page }) => {
+test('the intro stays silent and the soundtrack crossfades between chapters', async ({ page }) => {
   await page.addInitScript(() => {
     const fadeStarts = new WeakMap();
     const setValue = AudioParam.prototype.setValueAtTime;
@@ -108,25 +106,26 @@ test('the soundtrack fades in and crossfades with the chapter', async ({ page })
     };
   });
   await page.goto('/');
-  const cover = tracks(page).nth(0);
-  const first = tracks(page).nth(1);
-  const second = tracks(page).nth(2);
+  const first = tracks(page).nth(0);
+  const second = tracks(page).nth(1);
   const fades = () => page.evaluate(() => window.fadeDurations);
   await expect(first).toHaveJSProperty('paused', true);
   await expect(second).toHaveJSProperty('paused', true);
 
   await startButton(page).tap();
-  await expect.poll(fades).toContain(5000);
-  await expect(second).toHaveJSProperty('paused', true);
   await playbackButton(page).tap();
+  await expect(first).toHaveJSProperty('paused', true);
+  await expect(second).toHaveJSProperty('paused', true);
+  expect(await fades()).toEqual([]);
 
   await page.locator('#month-one').evaluate((chapter) => chapter.scrollIntoView());
   await expect(first).toHaveJSProperty('paused', false);
   expect(decodeURIComponent(await first.getAttribute('src'))).toBe('/media/month-01/music/GRILLYAZH - Пульс.mp3');
-  await expect(cover).toHaveJSProperty('paused', true);
+  await expect.poll(fades).toContain(3000);
+  const audioAt = await playhead(first);
+  await expect.poll(() => playhead(first)).toBeGreaterThan(audioAt + 0.15);
 
   await placeMonthTwo(page, 0.25);
-  await expect.poll(fades).toContain(3000);
   await expect(first).toHaveJSProperty('paused', false);
   await expect(second).toHaveJSProperty('paused', false);
   await expect(first).toHaveJSProperty('paused', true);
@@ -136,5 +135,9 @@ test('the soundtrack fades in and crossfades with the chapter', async ({ page })
   await placeMonthTwo(page, 0.75);
   await expect(first).toHaveJSProperty('paused', false);
   expect(await playhead(first)).toBeLessThan(firstPlayhead - 1);
+  await expect(second).toHaveJSProperty('paused', true);
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(first).toHaveJSProperty('paused', true);
   await expect(second).toHaveJSProperty('paused', true);
 });
