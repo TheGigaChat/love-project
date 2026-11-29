@@ -26,16 +26,17 @@ const soundtrack = setUpSoundtrack({
 });
 
 function selectChapterSoundtrack(trigger) {
-  soundtrack.select(trigger.progress > 0 ? 1 : 0);
+  const month = chapterCues.findLastIndex((cue) => cue.progress > 0);
+  soundtrack.select(month + 1);
 }
 
-ScrollTrigger.create({
-  trigger: chapterTwo,
+const chapterCues = [document.querySelector('#month-one'), chapterTwo].map((chapter) => ScrollTrigger.create({
+  trigger: chapter,
   start: 'top center',
   end: 'max',
-  onUpdate: selectChapterSoundtrack,
-  onRefresh: selectChapterSoundtrack,
-});
+  onUpdate: () => queueMicrotask(selectChapterSoundtrack),
+  onRefresh: () => queueMicrotask(selectChapterSoundtrack),
+}));
 
 const motion = gsap.matchMedia();
 

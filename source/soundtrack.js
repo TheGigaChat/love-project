@@ -42,7 +42,7 @@ export function setUpSoundtrack({ start, control, elements, onUnavailable }) {
     // On a quick reversal, keep the current song audible while rewinding the other.
     if (levelAt(incoming, now) > 0) {
       const end = fadeTo(incoming, 0, now, REWIND_FADE);
-      fadeTo(outgoing, NORMAL_GAIN, now, REWIND_FADE);
+      if (outgoing) fadeTo(outgoing, NORMAL_GAIN, now, REWIND_FADE);
       await waitForFade(end, request);
     }
 
@@ -55,12 +55,14 @@ export function setUpSoundtrack({ start, control, elements, onUnavailable }) {
     const request = ++revision;
     const index = selected;
     const incoming = tracks[index];
-    const outgoing = tracks[1 - index];
+    const outgoing = tracks.filter((track) => track !== incoming);
 
     try {
       if (index === playing) {
-        await outgoing.primed;
-        if (request === revision) await prepareRewind(outgoing, incoming, request);
+        await Promise.all(outgoing.map(async (track) => {
+          await track.primed;
+          if (request === revision) await prepareRewind(track, incoming, request);
+        }));
         return;
       }
 
@@ -68,7 +70,7 @@ export function setUpSoundtrack({ start, control, elements, onUnavailable }) {
       if (request !== revision) return;
 
       if (playing !== -1 || incoming.element.paused) {
-        if (!(await prepareRewind(incoming, outgoing, request))) return;
+        if (!(await prepareRewind(incoming, tracks[playing], request))) return;
         if (request !== revision) return;
         incoming.element.currentTime = 0;
         await incoming.element.play();
@@ -79,11 +81,13 @@ export function setUpSoundtrack({ start, control, elements, onUnavailable }) {
       const duration = playing === -1 ? INTRO_FADE : CHAPTER_FADE;
       playing = index;
       const end = fadeTo(incoming, NORMAL_GAIN, now, duration);
-      fadeTo(outgoing, 0, now, duration);
+      for (const track of outgoing) fadeTo(track, 0, now, duration);
 
-      await outgoing.primed;
       await waitForFade(end, request);
-      if (request === revision) outgoing.element.pause();
+      await Promise.all(outgoing.map(async (track) => {
+        await track.primed;
+        if (request === revision) track.element.pause();
+      }));
     } catch {
       if (request === revision) onUnavailable();
     }
@@ -96,7 +100,7 @@ export function setUpSoundtrack({ start, control, elements, onUnavailable }) {
       context = new AudioContext();
       const resume = context.resume();
 
-      // The Start tap authorizes both media elements before scroll-driven playback.
+      // The Start tap authorizes the media elements before scroll-driven playback.
       tracks = elements.map((element, index) => {
         const channel = context.createGain();
         channel.gain.value = 0;

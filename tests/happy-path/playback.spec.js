@@ -106,8 +106,9 @@ test('the soundtrack fades in and crossfades with the chapter', async ({ page })
     };
   });
   await page.goto('/');
-  const first = tracks(page).nth(0);
-  const second = tracks(page).nth(1);
+  const cover = tracks(page).nth(0);
+  const first = tracks(page).nth(1);
+  const second = tracks(page).nth(2);
   const fades = () => page.evaluate(() => window.fadeDurations);
   await expect(first).toHaveJSProperty('paused', true);
   await expect(second).toHaveJSProperty('paused', true);
@@ -116,6 +117,11 @@ test('the soundtrack fades in and crossfades with the chapter', async ({ page })
   await expect.poll(fades).toContain(5000);
   await expect(second).toHaveJSProperty('paused', true);
   await playbackButton(page).tap();
+
+  await page.locator('#month-one').evaluate((chapter) => chapter.scrollIntoView());
+  await expect(first).toHaveJSProperty('paused', false);
+  expect(decodeURIComponent(await first.getAttribute('src'))).toBe('/media/month-01/music/GRILLYAZH - Пульс.mp3');
+  await expect(cover).toHaveJSProperty('paused', true);
 
   await placeMonthTwo(page, 0.25);
   await expect.poll(fades).toContain(3000);

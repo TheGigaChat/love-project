@@ -25,7 +25,7 @@ test('the fixed music button toggles the current chapter soundtrack', async ({ p
   const musicToggle = page.locator('[data-music-toggle]');
   const playback = playbackButton(page);
   const first = tracks(page).nth(0);
-  const second = tracks(page).nth(1);
+  const second = tracks(page).nth(2);
   await expect(musicToggle).toBeHidden();
   await startButton(page).tap();
   await expect(musicToggle).toHaveText('Выключить музыку');
@@ -52,7 +52,7 @@ test('the fixed music button toggles the current chapter soundtrack', async ({ p
   await expect(second).toHaveJSProperty('paused', true);
 
   await playback.tap();
-  await placeMonthTwo(page, 0.75);
+  await page.evaluate(() => window.scrollTo(0, 0));
   await musicToggle.tap();
   await expect(musicToggle).toHaveText('Выключить музыку');
   await expect.poll(() => playhead(first)).toBeGreaterThan(0.2);
@@ -74,8 +74,8 @@ test('scrolling back through the exact music boundary restores the first track',
   const boundary = await page.locator('#month-two').evaluate((chapter) =>
     Math.round(chapter.getBoundingClientRect().top + window.scrollY - window.innerHeight / 2),
   );
-  const first = tracks(page).nth(0);
-  const second = tracks(page).nth(1);
+  const first = tracks(page).nth(1);
+  const second = tracks(page).nth(2);
   const moveTo = (position) => page.evaluate(async (y) => {
     window.scrollTo(0, y);
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
