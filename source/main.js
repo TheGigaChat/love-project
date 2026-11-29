@@ -26,6 +26,8 @@ function activateOpeningControl() {
   function positionControl({ progress }) {
     const at = ease(progress);
     const remaining = 1 - at;
+    // Crossfade the halo into the scroll-driven copy while the button is still centered.
+    const handoff = Math.min(progress / 0.03, 1);
     const box = origin.getBoundingClientRect();
     const centerX = playbackControl.offsetLeft + playbackControl.offsetWidth / 2;
     const centerY = playbackControl.offsetTop + playbackControl.offsetHeight / 2;
@@ -35,8 +37,9 @@ function activateOpeningControl() {
       scale: 1 + (box.width / playbackControl.offsetWidth - 1) * remaining,
       '--control-fill': at,
     });
+    origin.style.setProperty('--glow-visibility', 1 - handoff);
     gsap.set(glow, {
-      opacity: 0.65 * (1 - progress),
+      opacity: 0.65 * (1 - progress) * handoff,
       scale: 1 + 1.25 * progress,
       filter: `blur(${8 + 34 * progress}px)`,
     });
