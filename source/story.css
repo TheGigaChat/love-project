@@ -81,11 +81,34 @@ h1, h2, h3, p, figure { margin: 0; }
   text-align: center;
 }
 
-.cover h1 {
+.cover__title {
+  position: relative;
+  isolation: isolate;
   align-self: end;
   font: 750 clamp(2.25rem, 8vw, 4.625rem)/1.06 var(--sans);
   letter-spacing: -0.055em;
-  text-shadow: 0 0 12px #fff5, 0 0 40px #e6d5ff55, 0 0 78px #d1b9fc35;
+  text-shadow: 0 0 12px #fff5, 0 0 40px #e6d5ff44, 0 0 78px #d1b9fc28;
+}
+
+.cover__title-glow { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cover__title-glow {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    display: block;
+    color: transparent;
+    text-shadow: 0 0 20px #faf2ff88, 0 0 48px #dfcbff80, 0 0 78px #c9a8ff4d;
+    pointer-events: none;
+    user-select: none;
+    animation: cover-title-glow 8s ease-in-out infinite;
+  }
+}
+
+@keyframes cover-title-glow {
+  0%, 100% { opacity: 0.2; transform: scale(0.985); }
+  50% { opacity: 0.58; transform: scale(1.035); }
 }
 
 .cover__hint {
