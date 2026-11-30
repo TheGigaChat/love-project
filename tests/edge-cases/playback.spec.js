@@ -6,7 +6,7 @@ test('late scroll updates do not pause touch playback', async ({ page }) => {
     const scrollTo = window.scrollTo.bind(window);
     window.scrollTo = (...args) => {
       if (args[0]?.behavior === 'instant') {
-        setTimeout(() => scrollTo(...args), 45);
+        if (window.allowAutoplayScroll) setTimeout(() => scrollTo(...args), 45);
       } else {
         scrollTo(...args);
       }
@@ -15,6 +15,10 @@ test('late scroll updates do not pause touch playback', async ({ page }) => {
 
   await page.goto('/');
   await startButton(page).tap();
+  await expect(page.locator('[data-start]')).toHaveAccessibleName('Пауза');
+  await expect(playbackButton(page)).toBeHidden();
+  expect(await scrollPosition(page)).toBe(0);
+  await page.evaluate(() => { window.allowAutoplayScroll = true; });
   await expect.poll(() => scrollPosition(page)).toBeGreaterThan(30);
   await expect(playbackButton(page)).toHaveAccessibleName('Пауза');
 });
@@ -67,32 +71,109 @@ test('the fixed music button toggles the current chapter soundtrack', async ({ p
   await expect.poll(() => playhead(first)).toBeGreaterThan(stoppedAt + 0.1);
 });
 
-test('the opening control and its separate glow follow scroll in both directions', async ({ page }) => {
+test('the opening control scales up and gathers its dispersed glow during the return trip', async ({ page }) => {
   await page.goto('/');
-  const start = startButton(page);
+  const start = page.locator('[data-start]');
   await expect(start).toBeEnabled();
   const origin = await start.boundingBox();
   const playback = playbackButton(page);
   const glow = page.locator('.cover__afterglow');
 
-  await start.tap();
-  await expect(page.locator('[data-start]')).toBeHidden();
-  await playback.tap();
-  await page.evaluate(() => window.scrollTo(0, 120));
-  await expect.poll(async () => (await playback.boundingBox()).x).toBeGreaterThan(origin.x + 20);
+  await page.evaluate(() => window.scrollTo(0, 1));
+  await expect(start).toBeHidden();
+  await expect.poll(async () => Number(await glow.evaluate((element) =>
+    getComputedStyle(element).opacity))).toBeGreaterThan(0.1);
   const expandedGlow = await glow.boundingBox();
   expect(expandedGlow.width).toBeGreaterThan(origin.width);
   expect(expandedGlow.x + expandedGlow.width / 2).toBeCloseTo(origin.x + origin.width / 2);
 
-  await page.evaluate(() => window.scrollTo(0, 300));
   await expect(glow).toHaveCSS('opacity', '0');
   await expect.poll(async () => (await playback.boundingBox()).y).toBeLessThan(35);
   const corner = await playback.boundingBox();
   expect(corner.x + corner.width).toBeGreaterThan(360);
+  expect(await scrollPosition(page)).toBe(1);
 
+  const returnFrames = await playback.evaluate(async (button) => {
+    const glow = document.querySelector('.cover__afterglow');
+    const icon = button.querySelector('.play-icon');
+    const frames = [];
+    const deadline = performance.now() + 4000;
+    window.scrollTo(0, 0);
+
+    while (!button.hidden && performance.now() < deadline) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      if (button.hidden) break;
+
+      const { opacity, filter } = getComputedStyle(glow);
+      const { width } = button.getBoundingClientRect();
+      const iconWidth = parseFloat(getComputedStyle(icon, '::before').borderLeftWidth);
+      frames.push({
+        width,
+        iconWidth: iconWidth * width / parseFloat(getComputedStyle(button).width),
+        opacity: Number(opacity),
+        blur: parseFloat(filter.slice(5)),
+      });
+    }
+
+    return frames;
+  });
+
+  const grownBy = (width) => (width - corner.width) / (origin.width - corner.width);
+  expect(returnFrames.some(({ width }) => grownBy(width) > 0.2 && grownBy(width) < 0.4)).toBe(true);
+  expect(returnFrames.some(({ width }) => grownBy(width) > 0.6 && grownBy(width) < 0.8)).toBe(true);
+  expect(Math.abs(returnFrames.at(-1).width - origin.width)).toBeLessThan(1);
+
+  const diffuse = returnFrames.findIndex(({ opacity, blur }) => opacity > 0.08 && blur > 35);
+  expect(diffuse).toBeGreaterThanOrEqual(0);
+  expect(returnFrames.slice(diffuse + 1).some(({ opacity, blur }) => opacity > 0.25 && blur < 15)).toBe(true);
+
+  await expect(start).toBeVisible();
+  await expect(playback).toBeHidden();
+  await expect(start).toHaveAccessibleName('Начать');
+  await expect(glow).toHaveCSS('opacity', '0');
+  await expect(page.locator('.cover__control')).toHaveCSS('--glow-visibility', '1');
+  expect((await start.boundingBox()).y).toBeCloseTo(origin.y);
+  const introIconWidth = await start.locator('.play-icon').evaluate((icon) =>
+    parseFloat(getComputedStyle(icon, '::before').borderLeftWidth));
+  expect(Math.abs(returnFrames.at(-1).iconWidth - introIconWidth)).toBeLessThan(1.6);
+});
+
+test('leaving the top during the return trip still lets the control reach the center first', async ({ page }) => {
+  await page.goto('/');
+  const start = page.locator('[data-start]');
+  const playback = playbackButton(page);
+  await expect(start).toBeEnabled();
+  const origin = await start.boundingBox();
+  const top = async () => (await playback.boundingBox()).y;
+
+  await page.evaluate(() => window.scrollTo(0, 1));
+  await expect(playback).toBeVisible();
+  await expect.poll(top).toBeLessThan(35);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await expect.poll(async () => Math.abs((await playback.boundingBox()).y - origin.y)).toBeLessThan(2);
-  await expect(playback).toHaveAccessibleName('Продолжить');
+  await page.waitForFunction(() => document.querySelector('[data-playback]').getBoundingClientRect().top > 50);
+  await page.evaluate(() => window.scrollTo(0, 1));
+  await expect.poll(top, { intervals: [20] }).toBeGreaterThan(origin.y - 2);
+  await expect.poll(top).toBeLessThan(35);
+  await expect(start).toBeHidden();
+});
+
+test('reduced motion moves the control immediately in both directions', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const start = page.locator('[data-start]');
+  const playback = playbackButton(page);
+  await expect(start).toBeEnabled();
+  const moveTo = (top) => page.evaluate(async (y) => {
+    window.scrollTo(0, y);
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }, top);
+
+  await moveTo(1);
+  expect((await playback.boundingBox()).y).toBeLessThan(35);
+  expect(await start.isVisible()).toBe(false);
+  await moveTo(0);
+  expect(await playback.isVisible()).toBe(false);
+  expect(await start.isVisible()).toBe(true);
 });
 
 test('scrolling back through the exact music boundary restores the first track', async ({ page }) => {

@@ -2,10 +2,11 @@ const scrollKeys = new Set([
   'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ',
 ]);
 
-export function setUpPlayback({ start, control, status, openingPhoto }) {
+export function setUpPlayback({ start, control, status, openingPhoto, onStart }) {
   const startLabel = start.querySelector('[data-label]');
   const finePointer = window.matchMedia('(pointer: fine)');
   let playing = false;
+  let started = false;
   let frame = 0;
   let previousTime;
   let targetY;
@@ -74,13 +75,17 @@ export function setUpPlayback({ start, control, status, openingPhoto }) {
     }
 
     playing = true;
-    control.hidden = false;
     targetY = window.scrollY;
     expectedY = targetY;
     previousTime = undefined;
     updateControls('Пауза');
     status.textContent = 'Просмотр начался.';
     frame = requestAnimationFrame(advance);
+
+    if (!started) {
+      started = true;
+      onStart();
+    }
   }
 
   start.addEventListener('click', toggle);
@@ -91,6 +96,7 @@ export function setUpPlayback({ start, control, status, openingPhoto }) {
   }).then(() => {
     startLabel.textContent = 'Начать';
     start.disabled = false;
+    control.disabled = false;
   });
 
   window.addEventListener('wheel', (event) => {

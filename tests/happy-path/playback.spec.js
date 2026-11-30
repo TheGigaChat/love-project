@@ -1,17 +1,21 @@
 import { expect, test } from '@playwright/test';
 import { startButton, playbackButton, tracks, scrollPosition, playhead, placeMonthTwo } from '../helpers.js';
 
-async function swipe(page, from, to) {
+async function swipe(page, positions, { steps = 8, delay = 25 } = {}) {
   const session = await page.context().newCDPSession(page);
   const touchPoints = (y) => [{ x: 120, y }];
   try {
-    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: touchPoints(from) });
-    for (let step = 1; step <= 8; step += 1) {
-      await session.send('Input.dispatchTouchEvent', {
-        type: 'touchMove',
-        touchPoints: touchPoints(from + (to - from) * step / 8),
-      });
-      await page.waitForTimeout(25);
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: touchPoints(positions[0]) });
+    for (let i = 1; i < positions.length; i += 1) {
+      const from = positions[i - 1];
+      const to = positions[i];
+      for (let step = 1; step <= steps; step += 1) {
+        await session.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: touchPoints(from + (to - from) * step / steps),
+        });
+        if (delay) await page.waitForTimeout(delay);
+      }
     }
     // Release after a brief hold so momentum does not affect the next action.
     await page.waitForTimeout(100);
@@ -41,16 +45,76 @@ test('Start, Pause and Resume work with swipes in either direction', async ({ pa
 
   await playback.tap();
   await expect.poll(() => scrollPosition(page)).toBeGreaterThan(pausedAt + 10);
-  await swipe(page, 620, 370);
+  await swipe(page, [620, 370]);
   await expect(playback).toHaveAccessibleName('Продолжить');
   const afterForwardSwipe = await scrollPosition(page);
   expect(afterForwardSwipe).toBeGreaterThan(pausedAt + 100);
 
   await playback.tap();
   await expect.poll(() => scrollPosition(page)).toBeGreaterThan(afterForwardSwipe + 10);
-  await swipe(page, 320, 520);
+  await swipe(page, [320, 520]);
   await expect(playback).toHaveAccessibleName('Продолжить');
   expect(await scrollPosition(page)).toBeLessThan(afterForwardSwipe - 60);
+});
+
+test('a native swipe before the first Play tap lets playback start from the corner', async ({ page }) => {
+  await page.goto('/');
+  await expect(startButton(page)).toBeEnabled();
+  const playback = playbackButton(page);
+  const musicToggle = page.locator('[data-music-toggle]');
+  const first = tracks(page).first();
+
+  await swipe(page, [620, 370]);
+  await expect.poll(() => scrollPosition(page)).toBeGreaterThan(100);
+  await expect(playback).toHaveAccessibleName('Начать');
+  await expect.poll(async () => (await playback.boundingBox()).y).toBeLessThan(35);
+  await expect(musicToggle).toBeHidden();
+  await expect(first).toHaveJSProperty('paused', true);
+
+  const at = await scrollPosition(page);
+  await playback.tap();
+  await expect(playback).toHaveAccessibleName('Пауза');
+  await expect.poll(() => scrollPosition(page)).toBeGreaterThan(at + 10);
+  await expect(musicToggle).toBeVisible();
+  await expect(first).toHaveJSProperty('paused', true);
+
+  await playback.tap();
+  await expect(playback).toHaveAccessibleName('Продолжить');
+  await page.locator('#month-one').evaluate((chapter) => chapter.scrollIntoView());
+  await expect(first).toHaveJSProperty('paused', false);
+});
+
+test('a quick swipe away and back finishes the outward trip before returning to center', async ({ page }) => {
+  await page.goto('/');
+  const start = page.locator('[data-start]');
+  const playback = playbackButton(page);
+  await expect(start).toBeEnabled();
+  const origin = await start.boundingBox();
+
+  // Sample each frame so the brief arrival at the corner is recorded.
+  await playback.evaluate((button) => {
+    window.controlPositions = [];
+    function sample() {
+      const { top } = button.getBoundingClientRect();
+      window.controlPositions.push({ top, scroll: window.scrollY, visible: !button.hidden });
+      if (window.controlPositions.length < 240) requestAnimationFrame(sample);
+    }
+    requestAnimationFrame(sample);
+  });
+  await swipe(page, [620, 410, 720], { steps: 4, delay: 0 });
+  await expect.poll(() => scrollPosition(page)).toBe(0);
+  await expect(start).toBeVisible();
+  await expect(playback).toBeHidden();
+
+  const positions = await page.evaluate(() => window.controlPositions);
+  const returnedToTop = positions.findIndex(({ scroll, visible, top }) =>
+    scroll === 0 && visible && top > 35);
+  expect(returnedToTop).toBeGreaterThanOrEqual(0);
+  const finishedOutward = positions.findIndex(({ visible, top }, i) =>
+    i > returnedToTop && visible && top < 35);
+  expect(finishedOutward).toBeGreaterThan(returnedToTop);
+  expect(positions.slice(finishedOutward).some(({ visible, top }) =>
+    visible && Math.abs(top - origin.y) < 2)).toBe(true);
 });
 
 test('the muted inline clip plays only while in view', async ({ page }) => {

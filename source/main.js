@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { setUpInkBleed } from './ink-bleed.js';
+import { setUpOpeningControl } from './opening-control.js';
 import { setUpPlayback } from './playback.js';
 import { setUpSoundtrack } from './soundtrack.js';
 
@@ -12,65 +13,22 @@ const status = document.querySelector('[data-playback-status]');
 const chapterOne = document.querySelector('#month-one');
 const chapterTwo = document.querySelector('#month-two');
 
-function activateOpeningControl() {
-  if (playbackControl.hidden) return;
-  const focused = document.activeElement === start;
-  const origin = start.parentElement;
-  origin.dataset.started = 'true';
-  if (focused) playbackControl.focus({ preventScroll: true });
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  const glow = origin.querySelector('.cover__afterglow');
-  const ease = gsap.parseEase('expo.inOut');
-
-  function positionControl({ progress }) {
-    const at = ease(progress);
-    const remaining = 1 - at;
-    // Crossfade the halo into the scroll-driven copy while the button is still centered.
-    const handoff = Math.min(progress / 0.03, 1);
-    const box = origin.getBoundingClientRect();
-    const centerX = playbackControl.offsetLeft + playbackControl.offsetWidth / 2;
-    const centerY = playbackControl.offsetTop + playbackControl.offsetHeight / 2;
-    gsap.set(playbackControl, {
-      x: (box.left + box.width / 2 - centerX) * remaining,
-      y: (box.top + box.height / 2 - centerY) * remaining,
-      scale: 1 + (box.width / playbackControl.offsetWidth - 1) * remaining,
-      '--control-fill': at,
-    });
-    origin.style.setProperty('--glow-visibility', 1 - handoff);
-    gsap.set(glow, {
-      opacity: 0.65 * (1 - progress) * handoff,
-      scale: 1 + 1.25 * progress,
-      filter: `blur(${8 + 34 * progress}px)`,
-    });
-  }
-
-  const cue = ScrollTrigger.create({
-    start: 0,
-    end: () => Math.round(origin.closest('.cover').offsetHeight * 0.28),
-    onUpdate: positionControl,
-    onRefresh: positionControl,
-  });
-  positionControl(cue);
-}
-
-setUpPlayback({
-  start,
-  control: playbackControl,
-  status,
-  openingPhoto: document.querySelector('[data-opening-photo]'),
-});
-
-start.addEventListener('click', activateOpeningControl, { once: true });
-
 const soundtrack = setUpSoundtrack({
-  start,
   control: document.querySelector('[data-music-toggle]'),
   elements: [...document.querySelectorAll('[data-soundtrack]')],
   onUnavailable() {
     status.textContent = 'Не удалось включить музыку для этой главы.';
   },
 });
+
+setUpPlayback({
+  start,
+  control: playbackControl,
+  status,
+  openingPhoto: document.querySelector('[data-opening-photo]'),
+  onStart: soundtrack.start,
+});
+setUpOpeningControl({ start, control: playbackControl });
 
 function selectChapterSoundtrack(trigger) {
   const month = chapterCues.findLastIndex((cue) => cue.progress > 0);
