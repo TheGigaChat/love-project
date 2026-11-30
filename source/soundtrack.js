@@ -1,5 +1,4 @@
 const NORMAL_GAIN = 0.45;
-const INTRO_FADE = 5;
 const CHAPTER_FADE = 3;
 const REWIND_FADE = 0.18;
 
@@ -25,7 +24,7 @@ export function setUpSoundtrack({ start, control, elements, onUnavailable }) {
   let tracks;
   let ready = false;
   let enabled = true;
-  let selected = 0;
+  let selected = -1;
   let playing = -1;
   let revision = 0;
 
@@ -58,7 +57,7 @@ export function setUpSoundtrack({ start, control, elements, onUnavailable }) {
     const outgoing = tracks.filter((track) => track !== incoming);
 
     try {
-      if (index === playing) {
+      if (incoming && index === playing) {
         await Promise.all(outgoing.map(async (track) => {
           await track.primed;
           if (request === revision) await prepareRewind(track, incoming, request);
@@ -66,10 +65,9 @@ export function setUpSoundtrack({ start, control, elements, onUnavailable }) {
         return;
       }
 
-      await incoming.primed;
-      if (request !== revision) return;
-
-      if (playing !== -1 || incoming.element.paused) {
+      if (incoming) {
+        await incoming.primed;
+        if (request !== revision) return;
         if (!(await prepareRewind(incoming, tracks[playing], request))) return;
         if (request !== revision) return;
         incoming.element.currentTime = 0;
@@ -78,12 +76,11 @@ export function setUpSoundtrack({ start, control, elements, onUnavailable }) {
       }
 
       const now = context.currentTime;
-      const duration = playing === -1 ? INTRO_FADE : CHAPTER_FADE;
       playing = index;
-      const end = fadeTo(incoming, NORMAL_GAIN, now, duration);
-      for (const track of outgoing) fadeTo(track, 0, now, duration);
+      if (incoming) fadeTo(incoming, NORMAL_GAIN, now, CHAPTER_FADE);
+      for (const track of outgoing) fadeTo(track, 0, now, CHAPTER_FADE);
 
-      await waitForFade(end, request);
+      await waitForFade(now + CHAPTER_FADE, request);
       await Promise.all(outgoing.map(async (track) => {
         await track.primed;
         if (request === revision) track.element.pause();
@@ -123,7 +120,7 @@ export function setUpSoundtrack({ start, control, elements, onUnavailable }) {
       resume.then(() => {
         if (request !== revision) return;
         ready = true;
-        void switchTrack();
+        if (selected !== -1) void switchTrack();
       }, () => {
         if (request === revision) onUnavailable();
       });
@@ -156,17 +153,17 @@ export function setUpSoundtrack({ start, control, elements, onUnavailable }) {
     const index = selected;
     const track = tracks[index];
     try {
-      if (index !== playing) track.element.currentTime = 0;
-      await Promise.all([context.resume(), track.element.play()]);
+      if (track && index !== playing) track.element.currentTime = 0;
+      await Promise.all([context.resume(), track?.element.play()]);
       if (request !== revision) return;
 
       playing = index;
       ready = true;
-      fadeTo(track, NORMAL_GAIN, context.currentTime, REWIND_FADE);
+      if (track) fadeTo(track, NORMAL_GAIN, context.currentTime, REWIND_FADE);
       if (selected !== index) void switchTrack();
     } catch {
       if (request !== revision) return;
-      track.element.pause();
+      track?.element.pause();
       setEnabled(false);
       onUnavailable();
     }

@@ -19,6 +19,13 @@ Research is collected in [visual references](references/visual.md) and [technica
 - Prioritize the cover, initial typography, and the first scene's visible media. Start loading the next scene as it approaches and let later images and clips load as needed. Use fixed aspect ratios, placeholders, or posters so arriving media does not shift the scroll position.
 - If the opening has a noticeable wait, show progress for the opening assets. Start is available once the first scene is ready.
 
+## Stage 1.5 · Opening screen
+
+1. Build a full-screen, near-black intro. Remove the header from this screen and center a bold white «Вход только для Ариши» above a glowing, outlined Play button with a white icon. Use blurred layers for the title glow. Place «Лучше в наушниках» and a small headphone icon below the button.
+2. Start auto-scroll on the Play tap. Link the button’s move from the center to the top-right corner to scroll progress with `expo.inOut`. The sharp outline and icon become the fixed Pause / Resume control. The blurred copy stays at the button’s starting point, spreads outward, and fades.
+3. Adapt the Ink Bleed effect at the boundary between the intro and the next screen. Prototype a black-to-lilac transition with a narrow wine-red rim and a ragged, partially transparent edge that reshapes as the reader scrolls. Cue «Пульс» on the next screen. [Codrops demo 01](https://tympanus.net/Demos/SeamTransitions/index.html) · [Ink Bleed source](https://github.com/codrops/SeamTransitions/blob/main/js/seams/ink.js)
+4. Refine the title’s glow with a slow, subtle pulse after the background transition feels right. Check the Play control and the transition in Safari on iPhone with slow scrolling, fast swipes, and scrolling backward.
+
 ## Stage 2 · Repeat for each month
 
 1. Gather the month's text, photos, screenshots, clips, and audio. Select the memory that deserves the most time on screen.

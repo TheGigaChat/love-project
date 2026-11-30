@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#f0eaf8">
+    <meta name="theme-color" content="#08070a">
     <meta name="description" content="История о нас, месяц за месяцем.">
     <title>Те самые мелочи — история о нас</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='16' y='25' font-size='27' text-anchor='middle' fill='%23523271'%3E♥%3C/text%3E%3C/svg%3E">
@@ -13,31 +13,26 @@
   <body>
     <main>
       <section class="cover" aria-labelledby="cover-title">
-        <header class="masthead shell">
-          <span class="wordmark"><span aria-hidden="true">♡</span> Для нас</span>
-          <a class="read-link" href="#month-one">Читать в своём темпе <span aria-hidden="true">↓</span></a>
-        </header>
-
-        <div class="cover__layout shell">
-          <div class="cover__copy">
-            <p class="eyebrow">Дневник воспоминаний</p>
-            <h1 id="cover-title">Те самые <em>мелочи.</em></h1>
-            <p class="cover__description">История о нас, месяц за месяцем.</p>
-            <button class="play-button cover__start" type="button" data-start disabled>
-              <span class="play-icon" aria-hidden="true"></span>
-              <span data-label>Загрузка…</span>
-            </button>
-            <noscript><p>Пролистай вниз, чтобы читать дальше.</p></noscript>
-          </div>
-
-          <figure class="cover__figure">
-            <div class="cover__frame">
-              <img class="cover__photo" src="/media/test-data/photo/test-month1.webp" width="1050" height="1400"
-                fetchpriority="high" alt="Парень в очках в холле с тёплым светом" data-opening-photo>
-            </div>
-            <figcaption><span>Из первой главы</span><span aria-hidden="true">01</span></figcaption>
-          </figure>
+        <h1 id="cover-title" class="cover__title">
+          Вход только<br>для Ариши
+          <span class="cover__title-glow cover__pulse" aria-hidden="true">Вход только<br>для Ариши</span>
+        </h1>
+        <div class="cover__control">
+          <span class="cover__play-glow cover__play-pulse cover__pulse" aria-hidden="true"><span class="play-icon"></span></span>
+          <span class="cover__play-glow cover__afterglow" aria-hidden="true"><span class="play-icon"></span></span>
+          <button class="play-button cover__start" type="button" data-start disabled>
+            <span class="play-icon" aria-hidden="true"></span>
+            <span class="sr-only" data-label>Загрузка…</span>
+          </button>
         </div>
+        <p class="cover__hint">
+          <span>Лучше в наушниках</span>
+          <span class="cover__headphones" aria-hidden="true">
+            <span class="headphone-icon cover__headphones-glow cover__pulse"></span>
+            <span class="headphone-icon"></span>
+          </span>
+        </p>
+        <noscript><p>Пролистай вниз, чтобы читать дальше.</p></noscript>
       </section>
 
       <article id="month-one" class="chapter-one" aria-labelledby="month-one-title">
@@ -48,8 +43,8 @@
             <p class="story-copy">У каждой истории есть начало. На этой странице пока только знакомое лицо и один самый обычный день.</p>
           </div>
           <figure class="chapter-one__figure">
-            <img src="/media/test-data/photo/test-month1.webp" width="1050" height="1400" loading="lazy" decoding="async"
-              alt="Портрет в холле с изогнутыми светильниками на потолке">
+            <img src="/media/test-data/photo/test-month1.webp" width="1050" height="1400" fetchpriority="high" decoding="async"
+              alt="Портрет в холле с изогнутыми светильниками на потолке" data-opening-photo>
             <figcaption class="eyebrow">Первый снимок</figcaption>
           </figure>
         </section>
@@ -97,16 +92,15 @@
       </article>
     </main>
 
-    <audio preload="none" loop src="/media/test-data/music/good%20for%20the%20ghost%20-%20Alge.mp3" data-soundtrack></audio>
     <audio preload="none" loop src="/media/month-01/music/GRILLYAZH%20-%20%D0%9F%D1%83%D0%BB%D1%8C%D1%81.mp3" data-soundtrack></audio>
     <audio preload="none" loop src="/media/test-data/music/Save%20me%20-%20Patrick%20Patrikios.mp3" data-soundtrack></audio>
 
     <div class="playback-controls">
       <button class="play-button music-toggle" type="button" data-music-toggle hidden>Выключить музыку</button>
-      <button class="play-button playback-control" type="button" data-playback aria-label="Пауза" hidden>
-        <span class="play-icon" aria-hidden="true"></span>
-      </button>
     </div>
+    <button class="play-button playback-control" type="button" data-playback aria-label="Пауза" hidden>
+      <span class="play-icon" aria-hidden="true"></span>
+    </button>
     <p class="sr-only" role="status" data-playback-status></p>
   </body>
 </html>

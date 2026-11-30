@@ -24,7 +24,7 @@ Start the development server with network access:
 npm run dev -- --host 0.0.0.0
 ```
 
-Connect your computer and iPhone to the same Wi-Fi network, then open the **Network** URL Vite prints in Safari. Tap **Начать** to start the soundtrack and auto-scroll.
+Connect your computer and iPhone to the same Wi-Fi network, then open the **Network** URL Vite prints in Safari. Tap **Начать** to start auto-scroll. The soundtrack begins when the first chapter enters.
 
 ## Preview the production build
 
