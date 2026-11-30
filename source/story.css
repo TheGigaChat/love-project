@@ -2,9 +2,10 @@
 
 :root {
   color-scheme: light;
+  background-color: var(--cover-background);
+  --cover-background: #08070a;
   --plum: #352341;
   --purple: #523271;
-  --paper: #fcf4e9;
   --ink: #402c24;
   --forest: #203b2d;
   --lime: #e1f2a9;
@@ -17,7 +18,7 @@
 
 body {
   margin: 0;
-  background: var(--paper);
+  background-color: var(--cover-background);
   color: var(--ink);
   font: 1rem/1.55 var(--sans);
 }
@@ -76,7 +77,7 @@ h1, h2, h3, p, figure { margin: 0; }
   gap: clamp(1.35rem, 4svh, 2.1rem);
   min-height: 100svh;
   padding: max(1.5rem, env(safe-area-inset-top)) var(--gutter) max(1.5rem, env(safe-area-inset-bottom));
-  background: #08070a;
+  background-color: var(--cover-background);
   color: #fff;
   text-align: center;
 }
