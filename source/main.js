@@ -104,7 +104,7 @@ motion.add('(prefers-reduced-motion: no-preference)', () => {
       { clipPath: 'inset(0% 0% 0% 0% round 0px)' })
     .fromTo(photo, { scale: 1.16 }, { scale: 1 }, '<');
 
-  return setUpInkBleed(start.closest('.cover'), chapterOne);
+  return setUpInkBleed(document.querySelector('.opening-memory'), chapterOne);
 });
 
 const clip = document.querySelector('[data-memory-clip]');

@@ -118,6 +118,14 @@ test('the intro stays silent and the soundtrack crossfades between chapters', as
   await expect(second).toHaveJSProperty('paused', true);
   expect(await fades()).toEqual([]);
 
+  await page.getByRole('region', { name: '5 сентября' }).evaluate(async (scene) => {
+    scene.scrollIntoView({ block: 'start' });
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  await expect(first).toHaveJSProperty('paused', true);
+  await expect(second).toHaveJSProperty('paused', true);
+  expect(await fades()).toEqual([]);
+
   await page.locator('#month-one').evaluate((chapter) => chapter.scrollIntoView());
   await expect(first).toHaveJSProperty('paused', false);
   expect(decodeURIComponent(await first.getAttribute('src'))).toBe('/media/month-01/music/GRILLYAZH - Пульс.mp3');

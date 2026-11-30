@@ -69,16 +69,19 @@ h1, h2, h3, p, figure { margin: 0; }
 
 .story-copy { max-width: 35ch; font-size: clamp(1rem, 2.2vw, 1.2rem); }
 
+.cover, .opening-memory {
+  min-height: 100svh;
+  background-color: var(--cover-background);
+  color: #fff;
+}
+
 .cover {
   display: grid;
   grid-template-rows: 1fr auto 1fr;
   justify-items: center;
   align-items: center;
   gap: clamp(1.35rem, 4svh, 2.1rem);
-  min-height: 100svh;
   padding: max(1.5rem, env(safe-area-inset-top)) var(--gutter) max(1.5rem, env(safe-area-inset-bottom));
-  background-color: var(--cover-background);
-  color: #fff;
   text-align: center;
 }
 
@@ -153,6 +156,23 @@ h1, h2, h3, p, figure { margin: 0; }
   inset: 0;
   color: #f5eaff;
   filter: blur(2px) drop-shadow(0 0 4px #dfc3ff);
+}
+
+.opening-memory { padding-block: 18.5svh 1.5rem; }
+
+.opening-memory__message {
+  width: min(84%, 407px);
+  margin-inline: auto;
+}
+
+.opening-memory__message img { height: auto; }
+
+.opening-memory__message figcaption {
+  margin-block-start: clamp(0.75rem, 3.6svh, 1.75rem);
+  font-size: clamp(1rem, 5vw, 1.5rem);
+  font-weight: 750;
+  line-height: 1.1;
+  text-align: right;
 }
 
 .read-link {
