@@ -12,6 +12,7 @@ const playbackControl = document.querySelector('[data-playback]');
 const status = document.querySelector('[data-playback-status]');
 const chapterOne = document.querySelector('#month-one');
 const chapterTwo = document.querySelector('#month-two');
+const openingMemory = document.querySelector('.opening-memory');
 
 const soundtrack = setUpSoundtrack({
   control: document.querySelector('[data-music-toggle]'),
@@ -26,6 +27,10 @@ setUpPlayback({
   control: playbackControl,
   status,
   openingPhoto: document.querySelector('[data-opening-photo]'),
+  stops: [
+    { screen: openingMemory, holdMs: 5000 },
+    { screen: chapterOne, holdMs: 0 },
+  ],
   onStart: soundtrack.start,
 });
 setUpOpeningControl({ start, control: playbackControl });
@@ -62,7 +67,7 @@ motion.add('(prefers-reduced-motion: no-preference)', () => {
       { clipPath: 'inset(0% 0% 0% 0% round 0px)' })
     .fromTo(photo, { scale: 1.16 }, { scale: 1 }, '<');
 
-  return setUpInkBleed(document.querySelector('.opening-memory'), chapterOne);
+  return setUpInkBleed(openingMemory, chapterOne);
 });
 
 const clip = document.querySelector('[data-memory-clip]');

@@ -2,7 +2,8 @@
  * Copyright (c) 2009 - 2026 Codrops. MIT, see /licenses/codrops-seam-transitions.txt.
  */
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+const inkPixelsPerSecond = 220;
 
 const vertexSource = `#version 300 es
 uniform vec2 uSize;
@@ -17,9 +18,7 @@ const fragmentSource = `#version 300 es
 precision highp float;
 uniform vec2 uSize;
 uniform float uEdge;
-uniform float uProgress;
 uniform float uTravel;
-uniform float uSpeed;
 uniform vec3 uIntro;
 uniform vec3 uChapter;
 in vec2 vPx;
@@ -70,22 +69,20 @@ void main() {
   float runs = pow(fbm(vec2(p.x / 20.0, (p.y - uTravel * 0.16) / 120.0)), 3.0);
   float shape = (lobes - 0.49) * 4.2 + (fray - 0.5) * 0.48 + runs * 0.95;
 
-  float appear = smoothstep(0.0, 0.065, uProgress);
-  float spread = smoothstep(0.0, 0.34, uProgress) + min(uSpeed / 4200.0, 0.3) * appear;
   float below = uSize.y - uEdge;
-  float reach = shape > 0.0 ? below * tanh(shape * spread * 0.98)
-                           : uEdge * tanh(shape * spread * 0.76);
+  float reach = shape > 0.0 ? below * tanh(shape * 0.98)
+                           : uEdge * tanh(shape * 0.76);
 
   // Local breaks in the same field leave isolated drops and holes on both sides.
   float grain = noise((p + uTravel * vec2(-0.06, 0.18)) / 7.0 + 4.0 * warp);
   float flecks = smoothstep(0.66, 0.9, grain) - smoothstep(0.66, 0.9, 1.0 - grain);
-  float s = d - reach + flecks * 12.0 * appear;
-  float feather = mix(0.65, 1.85, fray) + min(uSpeed * 0.003, 5.5);
+  float s = d - reach + flecks * 12.0;
+  float feather = mix(0.65, 1.85, fray) + 2.5;
   float ink = 1.0 - smoothstep(-feather, feather, s);
   vec4 base = paint(d, ink);
 
   vec3 wine = vec3(0.42, 0.14, 0.24);
-  float rim = (1.0 - smoothstep(0.3, 4.5, abs(s + 1.3))) * appear * (0.32 + 0.68 * fray);
+  float rim = (1.0 - smoothstep(0.3, 4.5, abs(s + 1.3))) * (0.32 + 0.68 * fray);
   float room = smoothstep(0.0, 8.0, vPx.y) * smoothstep(0.0, 8.0, uSize.y - vPx.y);
   outColor = (vec4(wine * rim, rim) + base * (1.0 - rim)) * room;
 }`;
@@ -126,6 +123,10 @@ export function setUpInkBleed(intro, chapter) {
   let below = 0;
   let width = 0;
   let uniforms;
+  const startedAt = performance.now();
+  let visible = false;
+  let frame = 0;
+  let lastDraw = -Infinity;
 
   canvas.className = 'chapter-one__ink-bleed';
   canvas.setAttribute('aria-hidden', 'true');
@@ -133,7 +134,7 @@ export function setUpInkBleed(intro, chapter) {
   chapter.prepend(canvas);
 
   function bindProgram() {
-    const names = ['uSize', 'uEdge', 'uProgress', 'uTravel', 'uSpeed', 'uIntro', 'uChapter'];
+    const names = ['uSize', 'uEdge', 'uTravel', 'uIntro', 'uChapter'];
     uniforms = Object.fromEntries(names.map((name) => [name, gl.getUniformLocation(program, name)]));
     gl.useProgram(program);
     gl.uniform3fv(uniforms.uIntro, gsap.utils.splitColor(getComputedStyle(intro).backgroundColor).slice(0, 3).map((channel) => channel / 255));
@@ -164,55 +165,64 @@ export function setUpInkBleed(intro, chapter) {
     gl.uniform1f(uniforms.uEdge, above);
   }
 
-  function render(trigger, speed = 0) {
-    const { progress, start, end } = trigger;
-    canvas.hidden = !program || !width || above < 8 || below < 8 || progress <= 0 || progress >= 1;
-    if (canvas.hidden) return;
-    gl.uniform1f(uniforms.uProgress, progress);
-    gl.uniform1f(uniforms.uTravel, progress * (end - start));
-    gl.uniform1f(uniforms.uSpeed, speed);
+  function draw(time) {
+    frame = requestAnimationFrame(draw);
+    if (time - lastDraw < 15) return;
+    lastDraw = time;
+    // Keep advancing through the noise field so the shape never jumps back to a start frame.
+    gl.uniform1f(uniforms.uTravel, (time - startedAt) * inkPixelsPerSecond / 1000);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  bindProgram();
-  measure();
-  resize();
-  const cue = ScrollTrigger.create({
-    trigger: chapter,
-    start: 'top bottom',
-    end: () => `top -${above}px`,
-    onRefreshInit: measure,
-    onRefresh(trigger) {
-      resize();
-      render(trigger);
-    },
-    onUpdate(trigger) {
-      render(trigger, Math.abs(trigger.getVelocity()));
-    },
-  });
+  function syncDrawing() {
+    canvas.hidden = !program || !width || above < 8 || below < 8;
+    if (canvas.hidden || !visible || document.hidden) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    } else if (!frame) {
+      frame = requestAnimationFrame(draw);
+    }
+  }
 
-  const settle = () => render(cue);
+  function updateGeometry() {
+    measure();
+    resize();
+    syncDrawing();
+  }
+
+  const intersection = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    syncDrawing();
+  });
+  const geometry = new ResizeObserver(updateGeometry);
+
   const onContextLost = (event) => {
     event.preventDefault();
     program = null;
-    canvas.hidden = true;
+    syncDrawing();
   };
   const onContextRestored = () => {
     program = createProgram(gl);
     if (!program) return;
     bindProgram();
-    resize();
-    settle();
+    updateGeometry();
   };
 
-  ScrollTrigger.addEventListener('scrollEnd', settle);
+  bindProgram();
+  updateGeometry();
+  intersection.observe(canvas);
+  for (const element of [intro, message, chapter, opening]) geometry.observe(element);
+  window.addEventListener('resize', updateGeometry);
+  document.addEventListener('visibilitychange', syncDrawing);
   canvas.addEventListener('webglcontextlost', onContextLost);
   canvas.addEventListener('webglcontextrestored', onContextRestored);
-  settle();
 
   return () => {
-    cue.kill();
-    ScrollTrigger.removeEventListener('scrollEnd', settle);
+    cancelAnimationFrame(frame);
+    intersection.disconnect();
+    geometry.disconnect();
+    window.removeEventListener('resize', updateGeometry);
+    document.removeEventListener('visibilitychange', syncDrawing);
     canvas.removeEventListener('webglcontextlost', onContextLost);
     canvas.removeEventListener('webglcontextrestored', onContextRestored);
     if (program) gl.deleteProgram(program);

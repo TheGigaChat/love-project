@@ -1,10 +1,16 @@
+import { gsap } from 'gsap';
+
+const travelMs = 1500;
+const easeTravel = gsap.parseEase('sine.inOut');
+
 const scrollKeys = new Set([
   'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ',
 ]);
 
-export function setUpPlayback({ start, control, status, openingPhoto, onStart }) {
+export function setUpPlayback({ start, control, status, openingPhoto, stops, onStart }) {
   const startLabel = start.querySelector('[data-label]');
   const finePointer = window.matchMedia('(pointer: fine)');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let playing = false;
   let started = false;
   let frame = 0;
@@ -12,6 +18,9 @@ export function setUpPlayback({ start, control, status, openingPhoto, onStart })
   let targetY;
   let expectedY;
   let touchStartY;
+  let stopIndex;
+  let travelStartedAt;
+  let holdUntil;
 
   function updateControls(label) {
     startLabel.hidden = true;
@@ -40,9 +49,50 @@ export function setUpPlayback({ start, control, status, openingPhoto, onStart })
     return finePointer.matches && Math.abs(window.scrollY - expectedY) > 1;
   }
 
+  function scrollTo(y) {
+    window.scrollTo({ top: y, behavior: 'instant' });
+    expectedY = window.scrollY;
+  }
+
+  function screenTop(screen) {
+    return Math.min(screen.getBoundingClientRect().top + window.scrollY, bottom());
+  }
+
+  function advanceToStop(time) {
+    const { screen, holdMs } = stops[stopIndex];
+    const end = screenTop(screen);
+
+    if (Math.abs(window.scrollY - end) < 1) {
+      holdUntil ??= time + holdMs;
+      if (time < holdUntil) return;
+
+      stopIndex += 1;
+      if (stopIndex === stops.length) {
+        pause();
+        return;
+      }
+
+      targetY = window.scrollY;
+      travelStartedAt = undefined;
+      holdUntil = undefined;
+      return;
+    }
+
+    holdUntil = undefined;
+    travelStartedAt ??= time;
+    const progress = reducedMotion.matches ? 1 : Math.min((time - travelStartedAt) / travelMs, 1);
+    scrollTo(targetY + (end - targetY) * easeTravel(progress));
+  }
+
   function advance(time) {
     if (hasManualOffset()) {
       pause();
+      return;
+    }
+
+    if (stopIndex >= 0) {
+      advanceToStop(time);
+      if (playing) frame = requestAnimationFrame(advance);
       return;
     }
 
@@ -52,8 +102,7 @@ export function setUpPlayback({ start, control, status, openingPhoto, onStart })
 
     previousTime = time;
     targetY = Math.min(targetY + pixelsPerSecond * elapsed / 1000, end);
-    window.scrollTo({ top: targetY, behavior: 'instant' });
-    expectedY = window.scrollY;
+    scrollTo(targetY);
 
     if (targetY >= end) {
       pause('Это конец предварительного просмотра.');
@@ -78,6 +127,10 @@ export function setUpPlayback({ start, control, status, openingPhoto, onStart })
     targetY = window.scrollY;
     expectedY = targetY;
     previousTime = undefined;
+    travelStartedAt = undefined;
+    holdUntil = undefined;
+    stopIndex = targetY >= screenTop(stops.at(-1).screen) - 1 ? -1
+      : stops.findIndex(({ screen }) => targetY <= screenTop(screen) + 1);
     updateControls('Пауза');
     status.textContent = 'Просмотр начался.';
     frame = requestAnimationFrame(advance);

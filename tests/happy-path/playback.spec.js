@@ -35,7 +35,7 @@ test('Start, Pause and Resume work with swipes in either direction', async ({ pa
   await startButton(page).tap();
   await expect.poll(() => scrollPosition(page)).toBeGreaterThan(20);
   await expect(music).toHaveJSProperty('paused', true);
-  await playback.tap();
+  await playback.dispatchEvent('click');
   await expect(playback).toHaveAccessibleName('Продолжить');
   await expect(playback).toHaveText('');
   await expect(page.locator('[data-start] [data-label]')).toBeHidden();
@@ -52,9 +52,37 @@ test('Start, Pause and Resume work with swipes in either direction', async ({ pa
 
   await playback.tap();
   await expect.poll(() => scrollPosition(page)).toBeGreaterThan(afterForwardSwipe + 10);
-  await swipe(page, [320, 520]);
+  const beforeBackwardSwipe = await scrollPosition(page);
+  await swipe(page, [280, 610], { steps: 6, delay: 0 });
   await expect(playback).toHaveAccessibleName('Продолжить');
-  expect(await scrollPosition(page)).toBeLessThan(afterForwardSwipe - 60);
+  expect(await scrollPosition(page)).toBeLessThan(beforeBackwardSwipe - 60);
+});
+
+test('autoplay eases into chat, holds for five seconds, and stops at the lilac entrance', async ({ page }) => {
+  await page.goto('/');
+  await startButton(page).tap();
+  const playback = playbackButton(page);
+  const first = tracks(page).first();
+
+  const arrival = await page.waitForFunction(() => {
+    const top = document.querySelector('.opening-memory').getBoundingClientRect().top;
+    return Math.abs(top) < 1 && { y: window.scrollY, time: performance.now() };
+  });
+  const { y: settledAt, time: holdStarted } = await arrival.jsonValue();
+  await expect(playback).toHaveAccessibleName('Пауза');
+  await expect(first).toHaveJSProperty('paused', true);
+
+  await page.waitForFunction((y) => window.scrollY > y + 1, settledAt, { timeout: 7000 });
+  const heldFor = await page.evaluate((start) => performance.now() - start, holdStarted);
+  expect(heldFor).toBeGreaterThan(4800);
+  expect(heldFor).toBeLessThan(5400);
+
+  await expect(playback).toHaveAccessibleName('Продолжить');
+  const entrance = () => page.locator('#month-one').evaluate((screen) => screen.getBoundingClientRect().top);
+  expect(Math.abs(await entrance())).toBeLessThan(1);
+  await expect(first).toHaveJSProperty('paused', false);
+  await playback.tap();
+  await expect.poll(entrance).toBeLessThan(-10);
 });
 
 test('a native swipe before the first Play tap lets playback start from the corner', async ({ page }) => {

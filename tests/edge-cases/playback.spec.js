@@ -176,6 +176,33 @@ test('reduced motion moves the control immediately in both directions', async ({
   expect(await start.isVisible()).toBe(true);
 });
 
+test('Ink Bleed keeps moving while scroll stays fixed', async ({ page }) => {
+  await page.goto('/');
+  const chapter = page.locator('#month-one');
+  const canvas = chapter.locator('.chapter-one__ink-bleed');
+  await expect(canvas).toBeAttached();
+  await expect(canvas).not.toBeInViewport();
+
+  await chapter.evaluate((screen) => {
+    window.scrollTo(0, screen.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.75);
+  });
+  const handoffAt = await scrollPosition(page);
+  await expect(canvas).toBeInViewport();
+  const initial = await canvas.evaluate((surface) => {
+    const gl = surface.getContext('webgl2');
+    const program = gl.getParameter(gl.CURRENT_PROGRAM);
+    return { time: performance.now(), travel: gl.getUniform(program, gl.getUniformLocation(program, 'uTravel')) };
+  });
+  await page.waitForFunction(({ time, travel }) => {
+    const gl = document.querySelector('.chapter-one__ink-bleed').getContext('webgl2');
+    const program = gl.getParameter(gl.CURRENT_PROGRAM);
+    const current = gl.getUniform(program, gl.getUniformLocation(program, 'uTravel'));
+    return performance.now() - time >= 2000 && current > travel + 300;
+  }, initial);
+  await expect(canvas).toBeInViewport();
+  expect(await scrollPosition(page)).toBe(handoffAt);
+});
+
 test('scrolling back through the exact music boundary restores the first track', async ({ page }) => {
   await page.goto('/');
   await startButton(page).tap();
