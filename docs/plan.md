@@ -26,6 +26,17 @@ Research is collected in [visual references](references/visual.md) and [technica
 3. Adapt the Ink Bleed effect at the boundary between the intro and the next screen. Prototype a black-to-lilac transition with a narrow wine-red rim and a ragged, partially transparent edge that reshapes as the reader scrolls. Cue «Пульс» on the next screen. [Codrops demo 01](https://tympanus.net/Demos/SeamTransitions/index.html) · [Ink Bleed source](https://github.com/codrops/SeamTransitions/blob/main/js/seams/ink.js)
 4. Refine the title’s glow with a slow, subtle pulse after the background transition feels right. Check the Play control and the transition in Safari on iPhone with slow scrolling, fast swipes, and scrolling backward.
 
+## Stage 1.6 · Screen-by-screen playback
+
+Prototype playback across three phone-height stops: the intro, the silent black chat screen, and the entrance to the lilac first chapter. Implement and review the steps in this order.
+
+1. **Animate the Play control first.** Use the page's scroll position to detect leaving and returning to the top. The first scroll away from the top starts a timed GSAP animation from the center to the upper-right corner, whether movement came from Play or a manual swipe. A visitor who swipes before pressing Play can start autoplay from the corner. Returning to the top sends the control back to the center. Each trip runs on its own timeline. While it is moving, track the latest scroll position and check it again on completion. If a reader swipes away and immediately returns, finish the outward trip, then animate back if the reader is still at the top. Review this step on iPhone before adding timed playback.
+2. **Add eased travel and timed stops.** Try a roughly one-second ease-in-out between screen positions. Start each screen's configurable hold when it settles into place. For the chat screen, start with a five-second hold, then travel through Ink Bleed into the lilac screen.
+3. **Handle Pause and Resume.** A manual swipe cancels autoplay and leaves scrolling under the reader's control. Resume from the current scroll position. Between screens, reuse the prototype's current linear scroll speed to reach the next screen, then start its hold and use eased travel again for the following leg. When paused during a hold, wait out the remaining time on Resume before starting the next move.
+4. **Reveal «5 сентября» once per page load.** Show the chat screenshot immediately. Start the date reveal about two seconds after autoplay arrives or manual scrolling brings the chat screen into view. Use a timed SVG blur and alpha-threshold effect inspired by bleibtgleich’26. If the reader leaves before the reveal starts, cancel the pending timer and give them a fresh two seconds on their next visit. Once the reveal starts, let it finish and keep the date visible on later visits until reload. [Author's text animation breakdown](https://tympanus.net/codrops/2026/09/23/bleibtgleich26-a-180-turn-from-brutalism-to-minimalism/#text-animation)
+
+On iPhone, check a quick swipe away and back, starting from the corner after a manual swipe, pausing during a move or a hold, and passing the chat screen before its reveal starts. Review the pacing before trying motion blur.
+
 ## Stage 2 · Repeat for each month
 
 1. Gather the month's text, photos, screenshots, clips, and audio. Select the memory that deserves the most time on screen.
