@@ -37,6 +37,50 @@ Prototype playback across three phone-height stops: the intro, the silent black 
 
 On iPhone, check a quick swipe away and back, starting from the corner after a manual swipe, pausing during a move or a hold, and passing the chat screen before its reveal starts. Review the pacing before trying motion blur.
 
+## Stage 1.7 · Screen configuration and chat layout
+
+1. **Create `story-config.json` and move existing settings into it.** Load it at runtime as a separate JSON file so the author can replace it on the deployed site and reload to try new timings without rebuilding the app. Use an ordered `screens` array with a stable `id` and a readable `name` for each screen. List order gives each screen its position. Use IDs in music cues and other references so inserting a screen does not require renumbering. Read screen holds, reveal delays, and reveal durations from the JSON, all in seconds. A screen with `holdSeconds` is a playback stop. Keep the 1.5-second travel and its ease-in-out curve shared for now. Store the existing tracks in a named registry and use screen IDs to say where each track takes over. Reuse the current chapter-entry cue and crossfade behavior. Keep the Play control, Ink Bleed, and visibility rules in shared code.
+2. **Rebuild the second screen to match the reference.** Show the chat screenshot immediately in the upper part of the screen. Keep «5 сентября» beneath it, aligned with its right edge, and center «Ты помнишь / когда ты это сказала?» in the viewport on two lines. When the chat screen settles into view, reveal the question with the existing SVG blur effect. Start revealing the date 2.5 seconds after the question finishes. Each reveal runs once per page load. Leaving before a reveal starts gives that pending reveal a fresh delay on return. A reveal that has already started finishes and stays visible on later visits.
+
+The first configuration can look like this:
+
+```json
+{
+  "screens": [
+    { "id": "intro", "name": "Вступление" },
+    {
+      "id": "first-kiss-chat",
+      "name": "Чат после первого поцелуя",
+      "holdSeconds": 5,
+      "reveals": [
+        {
+          "target": "question",
+          "after": "screenSettled",
+          "delaySeconds": 0,
+          "durationSeconds": 0.9
+        },
+        {
+          "target": "date",
+          "after": "question",
+          "delaySeconds": 2.5,
+          "durationSeconds": 0.9
+        }
+      ]
+    },
+    { "id": "lilac-opening", "name": "Начало первой главы", "holdSeconds": 0 },
+    { "id": "month-two-opening", "name": "Начало второй главы" }
+  ],
+  "tracks": {
+    "pulse": { "src": "/media/month-01/music/GRILLYAZH - Пульс.mp3" },
+    "save-me": { "src": "/media/test-data/music/Save me - Patrick Patrikios.mp3" }
+  },
+  "musicCues": [
+    { "screen": "lilac-opening", "track": "pulse" },
+    { "screen": "month-two-opening", "track": "save-me" }
+  ]
+}
+```
+
 ## Stage 2 · Repeat for each month
 
 1. Gather the month's text, photos, screenshots, clips, and audio. Select the memory that deserves the most time on screen.
