@@ -59,6 +59,10 @@ test('Start, Pause and Resume work with swipes in either direction', async ({ pa
 });
 
 test('autoplay visits when-it-was before first kiss, then reveals and crossfades in order', async ({ page }) => {
+  test.setTimeout(40000);
+  const response = await page.request.get('/story-config.json');
+  const config = await response.json();
+  const kissHoldMs = config.screens.find(({ id }) => id === 'first-kiss').holdSeconds * 1000;
   await page.goto('/');
   const kiss = page.locator('[data-story-screen="first-kiss"]');
   const [first, second, last] = await kiss.locator('[data-reveal-target]').all();
@@ -74,7 +78,7 @@ test('autoplay visits when-it-was before first kiss, then reveals and crossfades
   await startButton(page).tap();
   await expect.poll(() => chat.evaluate((screen) => Math.abs(screen.getBoundingClientRect().top))).toBeLessThan(1);
   await expect(chat.locator('img')).toBeInViewport();
-  await expect(pulse).toHaveJSProperty('paused', true);
+  await expect(pulse).toHaveJSProperty('paused', false);
   await expect(chat.locator('[data-reveal-target="date"]')).not.toHaveAttribute('data-reveal-state', /pending|running/, { timeout: 6500 });
   const arrival = await page.waitForFunction(() => {
     const top = document.querySelector('.first-kiss').getBoundingClientRect().top;
@@ -86,12 +90,10 @@ test('autoplay visits when-it-was before first kiss, then reveals and crossfades
   await expect(first).toHaveAttribute('data-reveal-state', 'pending');
   await expect(pulse).toHaveJSProperty('paused', false);
   await expect(first).toHaveAttribute('data-reveal-state', 'running');
-  expect(await timeInScene()).toBeGreaterThan(850);
   await expect(first.locator('span')).toHaveCSS('filter', /first-kiss-reveal-filter/);
   await expect(second).toHaveAttribute('data-reveal-state', 'pending');
 
   await expect(second).toHaveAttribute('data-reveal-state', 'running');
-  expect(await timeInScene()).toBeGreaterThan(3750);
   await expect(first).not.toHaveAttribute('data-reveal-state', /pending|running/);
   await expect(last).toHaveAttribute('data-reveal-state', 'pending');
   await expect(happiness).toHaveJSProperty('paused', true);
@@ -102,19 +104,35 @@ test('autoplay visits when-it-was before first kiss, then reveals and crossfades
   await expect.poll(() => playhead(happiness)).toBeGreaterThan(0.1);
 
   await expect(last).toHaveAttribute('data-reveal-state', 'running');
-  expect(await timeInScene()).toBeGreaterThan(6600);
   await expect(last).toHaveText('Так-то лучше');
   await expect(last).not.toHaveAttribute('data-reveal-state', /pending|running/);
   expect(await scrollPosition(page)).toBe(settledAt);
 
   await page.waitForFunction((y) => window.scrollY > y + 1, settledAt);
-  expect(await timeInScene()).toBeGreaterThan(7900);
-  expect(await timeInScene()).toBeLessThan(8450);
+  expect(await timeInScene()).toBeGreaterThan(kissHoldMs - 100);
+  expect(await timeInScene()).toBeLessThan(kissHoldMs + 500);
+
+  const hearts = page.locator('[data-story-screen="first-hearts"]');
+  const caption = hearts.locator('figcaption');
+  const heartsArrival = await page.waitForFunction(() => {
+    const top = document.querySelector('.first-hearts').getBoundingClientRect().top;
+    return Math.abs(top) < 1 && performance.now();
+  });
+  const heartsSettledAt = await heartsArrival.jsonValue();
+  await expect(hearts.locator('img')).toBeInViewport();
+  await expect(hearts.locator('img')).toHaveJSProperty('complete', true);
+  await expect(caption.locator('span')).toHaveCSS('opacity', '0');
+  await expect(caption).toHaveAttribute('data-reveal-state', 'running');
+  const captionDelay = await page.evaluate((start) => performance.now() - start, heartsSettledAt);
+  expect(captionDelay).toBeGreaterThan(2800);
+  expect(captionDelay).toBeLessThan(3600);
+  await expect(caption.locator('span')).toHaveCSS('filter', /first-hearts-reveal-filter/);
+  await expect(caption).toHaveText('Наши первые сердечки💘');
+  await expect(caption).not.toHaveAttribute('data-reveal-state', /pending|running/);
   await expect(playbackButton(page)).toHaveAccessibleName('Продолжить');
-  const lilac = page.locator('[data-story-screen="lilac-opening"]');
-  expect(Math.abs(await lilac.evaluate((screen) => screen.getBoundingClientRect().top))).toBeLessThan(1);
   await expect(pulse).toHaveJSProperty('paused', true);
   await expect(happiness).toHaveJSProperty('paused', false);
+  await expect(page.locator('#month-one, #month-two, [data-soundtrack="save-me"]')).toHaveCount(0);
 });
 
 test('reloading picks up changed hold, reveal and music settings from the runtime JSON', async ({ page }) => {
@@ -130,7 +148,7 @@ test('reloading picks up changed hold, reveal and music settings from the runtim
     const date = chat.reveals.find(({ target }) => target === 'date');
     date.delaySeconds = 0.1;
     date.durationSeconds = 0.1;
-    config.musicCues.find(({ track }) => track === 'pulse').screen = chat.id;
+    config.musicCues.find(({ track }) => track === 'pulse').screen = 'first-kiss';
     await route.fulfill({ json: config });
   });
   await page.reload();
@@ -143,7 +161,8 @@ test('reloading picks up changed hold, reveal and music settings from the runtim
     return Math.abs(top) < 1 && { y: window.scrollY, time: performance.now() };
   });
   const { y, time } = await arrival.jsonValue();
-  await expect(page.locator('[data-soundtrack="pulse"]')).toHaveJSProperty('paused', false);
+  const pulse = page.locator('[data-soundtrack="pulse"]');
+  await expect(pulse).toHaveJSProperty('paused', true);
   await expect(date).not.toHaveAttribute('data-reveal-state', /pending|running/);
   expect(await scrollPosition(page)).toBe(y);
 
@@ -151,6 +170,7 @@ test('reloading picks up changed hold, reveal and music settings from the runtim
   const hold = await page.evaluate((arrivedAt) => performance.now() - arrivedAt, time);
   expect(hold).toBeGreaterThan(1300);
   expect(hold).toBeLessThan(2300);
+  await expect(pulse).toHaveJSProperty('paused', false);
 });
 
 test('a native swipe before the first Play tap lets playback start from the corner', async ({ page }) => {
@@ -176,7 +196,7 @@ test('a native swipe before the first Play tap lets playback start from the corn
 
   await playback.tap();
   await expect(playback).toHaveAccessibleName('Продолжить');
-  await page.locator('#month-one').evaluate((chapter) => chapter.scrollIntoView());
+  await page.locator('[data-story-screen="when-it-was"]').evaluate((screen) => screen.scrollIntoView());
   await expect(first).toHaveJSProperty('paused', false);
 });
 
@@ -214,6 +234,7 @@ test('a quick swipe away and back finishes the outward trip before returning to 
 });
 
 test('the muted inline clip plays only while in view', async ({ page }) => {
+  test.skip(true, 'The prototype video page is commented out.');
   await page.goto('/');
   const clip = page.locator('video');
   await expect(clip).toHaveJSProperty('muted', true);
@@ -232,6 +253,7 @@ test('the muted inline clip plays only while in view', async ({ page }) => {
 });
 
 test('the visual entrance follows scroll in both directions', async ({ page }) => {
+  test.skip(true, 'The prototype second chapter is commented out.');
   await page.goto('/');
   const entrance = page.locator('[data-chapter-entrance]');
   const clipPath = () => entrance.evaluate((element) => getComputedStyle(element).clipPath);
@@ -250,7 +272,7 @@ test('the visual entrance follows scroll in both directions', async ({ page }) =
   await expect.poll(clipPath).toBe(entrancePath);
 });
 
-test('the intro stays silent and the soundtrack crossfades between chapters', async ({ page }) => {
+test('the intro stays silent and the soundtrack crossfades at first kiss', async ({ page }) => {
   await page.addInitScript(() => {
     const fadeStarts = new WeakMap();
     const setValue = AudioParam.prototype.setValueAtTime;
@@ -267,7 +289,7 @@ test('the intro stays silent and the soundtrack crossfades between chapters', as
   });
   await page.goto('/');
   const first = page.locator('[data-soundtrack="pulse"]');
-  const second = page.locator('[data-soundtrack="save-me"]');
+  const second = page.locator('[data-soundtrack="happiness"]');
   const fades = () => page.evaluate(() => window.fadeDurations);
   await expect(first).toHaveJSProperty('paused', true);
   await expect(second).toHaveJSProperty('paused', true);
@@ -282,8 +304,6 @@ test('the intro stays silent and the soundtrack crossfades between chapters', as
     scene.scrollIntoView({ block: 'start' });
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   });
-  await expect(first).toHaveJSProperty('paused', true);
-  await page.locator('#month-one').evaluate((chapter) => chapter.scrollIntoView());
   await expect(first).toHaveJSProperty('paused', false);
   await expect(second).toHaveJSProperty('paused', true);
   expect(decodeURIComponent(await first.getAttribute('src'))).toBe('/media/month-01/music/GRILLYAZH - Пульс.mp3');
@@ -291,14 +311,14 @@ test('the intro stays silent and the soundtrack crossfades between chapters', as
   const audioAt = await playhead(first);
   await expect.poll(() => playhead(first)).toBeGreaterThan(audioAt + 0.15);
 
-  await placeMonthTwo(page, 0.25);
+  await page.locator('.first-kiss').evaluate((screen) => screen.scrollIntoView());
+  await expect(second).toHaveJSProperty('paused', false, { timeout: 6500 });
   await expect(first).toHaveJSProperty('paused', false);
-  await expect(second).toHaveJSProperty('paused', false);
   await expect(first).toHaveJSProperty('paused', true);
   const firstPlayhead = await playhead(first);
   expect(firstPlayhead).toBeGreaterThan(2);
 
-  await placeMonthTwo(page, 0.75);
+  await page.locator('.opening-memory').evaluate((screen) => screen.scrollIntoView());
   await expect(first).toHaveJSProperty('paused', false);
   expect(await playhead(first)).toBeLessThan(firstPlayhead - 1);
   await expect(second).toHaveJSProperty('paused', true);

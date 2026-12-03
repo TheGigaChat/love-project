@@ -109,7 +109,7 @@ function createProgram(gl) {
   return null;
 }
 
-export function setUpInkBleed(previousScreen, chapter, foreground) {
+export function setUpInkBleed(previousScreen, chapter, foreground, opening) {
   const canvas = document.createElement('canvas');
   const gl = canvas.getContext('webgl2', { antialias: false, depth: false, premultipliedAlpha: true });
   if (!gl) return;
@@ -117,7 +117,6 @@ export function setUpInkBleed(previousScreen, chapter, foreground) {
   let program = createProgram(gl);
   if (!program) return;
 
-  const opening = chapter.querySelector('.chapter-one__opening');
   let above = 0;
   let below = 0;
   let width = 0;
@@ -127,7 +126,7 @@ export function setUpInkBleed(previousScreen, chapter, foreground) {
   let frame = 0;
   let lastDraw = -Infinity;
 
-  canvas.className = 'chapter-one__ink-bleed';
+  canvas.className = 'ink-bleed';
   canvas.setAttribute('aria-hidden', 'true');
   canvas.hidden = true;
   chapter.prepend(canvas);
@@ -141,11 +140,12 @@ export function setUpInkBleed(previousScreen, chapter, foreground) {
   }
 
   function measure() {
-    // Keep the strip clear of the last line and the opening chapter content.
+    // Keep the strip in the space between the outgoing text and the next screen's content.
     const box = chapter.getBoundingClientRect();
     const padding = parseFloat(getComputedStyle(opening).paddingTop);
     above = Math.max(0, Math.min(172, Math.floor(box.top - foreground.getBoundingClientRect().bottom - 12)));
-    below = Math.max(0, Math.floor(padding - 12));
+    const contentTop = opening.getBoundingClientRect().top + padding;
+    below = Math.max(0, Math.floor(contentTop - box.top - 12));
     width = box.width;
   }
 
@@ -210,7 +210,7 @@ export function setUpInkBleed(previousScreen, chapter, foreground) {
   bindProgram();
   updateGeometry();
   intersection.observe(canvas);
-  for (const element of [previousScreen, foreground, chapter, opening]) geometry.observe(element);
+  for (const element of new Set([previousScreen, foreground, chapter, opening])) geometry.observe(element);
   window.addEventListener('resize', updateGeometry);
   document.addEventListener('visibilitychange', syncDrawing);
   canvas.addEventListener('webglcontextlost', onContextLost);

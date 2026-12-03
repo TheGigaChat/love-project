@@ -45,17 +45,26 @@
         }
       ]
     },
-    { "id": "lilac-opening", "name": "Начало первой главы", "holdSeconds": 0 },
-    { "id": "month-two-opening", "name": "Начало второй главы" }
+    {
+      "id": "first-hearts",
+      "name": "Наши первые сердечки",
+      "holdSeconds": 5,
+      "reveals": [
+        {
+          "target": "hearts-caption",
+          "after": "screenSettled",
+          "delaySeconds": 3,
+          "durationSeconds": 0.9
+        }
+      ]
+    }
   ],
   "tracks": {
     "pulse": { "src": "/media/month-01/music/GRILLYAZH - Пульс.mp3" },
-    "happiness": { "src": "/media/month-01/music/Нервы - счастье (караоке) [5V03Cbm4C2w].mp3" },
-    "save-me": { "src": "/media/test-data/music/Save me - Patrick Patrikios.mp3" }
+    "happiness": { "src": "/media/month-01/music/Нервы - счастье (караоке) [5V03Cbm4C2w].mp3" }
   },
   "musicCues": [
     { "screen": "when-it-was", "track": "pulse" },
-    { "screen": "first-kiss", "track": "happiness", "afterReveal": "language-of-love" },
-    { "screen": "month-two-opening", "track": "save-me" }
+    { "screen": "first-kiss", "track": "happiness", "afterReveal": "language-of-love" }
   ]
 }

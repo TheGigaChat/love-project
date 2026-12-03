@@ -222,11 +222,82 @@ h1, h2, h3, p, figure { margin: 0; }
   text-align: center;
 }
 
+.first-hearts {
+  position: relative;
+  min-height: 100svh;
+  padding: max(8.2svh, env(safe-area-inset-top)) 1rem max(2rem, env(safe-area-inset-bottom));
+  background: var(--plum);
+  color: #fff;
+  text-align: center;
+}
+
+.first-hearts__picture {
+  position: relative;
+  width: min(66.5vw, 32.5svh, 23rem);
+  margin-inline: auto;
+  color: #efb4ac;
+}
+
+.first-hearts__picture img {
+  height: auto;
+}
+
+.first-hearts__ink,
+.first-hearts__doodle {
+  position: absolute;
+  pointer-events: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.first-hearts__ink {
+  inset: -7% -10%;
+  width: 120%;
+  height: 114%;
+  stroke-width: 1.65;
+  opacity: 0.85;
+}
+
+.first-hearts__ink path { vector-effect: non-scaling-stroke; }
+
+.first-hearts__brush-detail {
+  stroke-width: 2.45;
+  opacity: 0.55;
+}
+
+.first-hearts__stroke { opacity: 0; }
+.first-hearts__stroke:first-child { opacity: 1; }
+
+.first-hearts__doodle {
+  inset-inline-end: -12%;
+  inset-block-end: 8%;
+  width: min(9%, 1.65rem);
+  stroke-width: 2;
+  transform: rotate(12deg);
+}
+
+.first-hearts figcaption {
+  margin-block-start: 6.5svh;
+  font: 850 clamp(1.05rem, 5.2vw, 1.5rem)/1.16 var(--sans);
+  letter-spacing: -0.025em;
+}
+
+@keyframes first-hearts-ink {
+  0% { opacity: 1; }
+  33.333%, 100% { opacity: 0; }
+}
+
 .reveal-filter { position: absolute; }
 [data-reveal-target] > span { display: inline-block; }
 [data-reveal-state='pending'] > span { opacity: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
+  .first-hearts__stroke { animation: first-hearts-ink 540ms steps(1, end) infinite; }
+  .first-hearts__stroke:nth-child(2) { animation-delay: -360ms; }
+  .first-hearts__stroke:nth-child(3) { animation-delay: -180ms; }
+  .first-hearts [data-reveal-state='running'] > span { filter: url(#first-hearts-reveal-filter); }
   .first-kiss [data-reveal-state='running'] > span { filter: url(#first-kiss-reveal-filter); }
   .opening-memory [data-reveal-state='running'] > span { filter: url(#opening-reveal-filter); }
 }
@@ -411,7 +482,7 @@ h1, h2, h3, p, figure { margin: 0; }
   background: #e0cef0;
 }
 
-.chapter-one__ink-bleed {
+.ink-bleed {
   position: absolute;
   z-index: 1;
   inset-inline: 0;

@@ -74,6 +74,43 @@
         </div>
       </section>
 
+      <section class="first-hearts" aria-labelledby="first-hearts-caption" data-story-screen="first-hearts">
+        <svg class="reveal-filter" width="0" height="0" aria-hidden="true">
+          <filter id="first-hearts-reveal-filter" x="-25%" y="-100%" width="150%" height="300%" color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="16"/>
+            <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 14 -4.5"/>
+          </filter>
+        </svg>
+        <figure class="first-hearts__memory">
+          <div class="first-hearts__picture">
+            <img src="/media/month-01/screenshots/first-love-sticker.webp" width="421" height="797"
+              alt="Котики обнимаются в переписке, где у нас появились первые сердечки"
+              loading="lazy" decoding="async">
+            <svg class="first-hearts__ink" viewBox="0 0 300 550" preserveAspectRatio="none" aria-hidden="true">
+              <g class="first-hearts__stroke">
+                <path d="M29 22 C77 17 158 24 226 19 Q273 15 278 28 C282 109 276 191 282 278 S281 435 277 494 Q276 521 258 523 C199 527 119 518 54 524 Q21 529 21 510 C15 456 23 385 19 307 S22 126 19 53 Q17 31 29 22 Z"/>
+                <path class="first-hearts__brush-detail" d="M21 319 Q23 397 20 448 M173 521 Q224 524 257 523"/>
+              </g>
+              <g class="first-hearts__stroke">
+                <path d="M30 23 C83 19 152 24 225 20 Q271 17 277 30 C280 109 277 196 281 274 S285 434 278 495 Q275 520 259 522 C188 526 122 519 51 525 Q20 528 22 510 C18 456 23 384 20 309 S21 125 20 54 Q18 33 30 23 Z"/>
+                <path class="first-hearts__brush-detail" d="M21 327 Q24 401 20 450 M171 522 Q220 525 255 522"/>
+              </g>
+              <g class="first-hearts__stroke">
+                <path d="M28 21 C81 16 153 23 229 19 Q273 16 279 29 C282 111 275 193 281 279 S282 435 277 495 Q275 520 258 524 C187 526 121 520 52 524 Q22 529 20 508 C17 456 22 386 18 306 S23 122 19 52 Q17 32 28 21 Z"/>
+                <path class="first-hearts__brush-detail" d="M20 324 Q23 397 19 449 M176 522 Q226 525 257 524"/>
+              </g>
+            </svg>
+            <svg class="first-hearts__doodle" viewBox="0 0 32 30" aria-hidden="true">
+              <path d="M13 25 C7 20 2 15 4 9 C6 3 12 4 15 10 C19 3 26 3 28 9 C30 15 22 21 13 25 Z"/>
+            </svg>
+          </div>
+          <figcaption id="first-hearts-caption" data-reveal-target="hearts-caption">
+            <span>Наши первые сердечки💘</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- Prototype chapters kept for future experiments.
       <article id="month-one" class="chapter-one" aria-labelledby="month-one-title" data-story-screen="lilac-opening">
         <section class="chapter-one__opening shell">
           <div class="chapter-one__intro">
@@ -129,6 +166,7 @@
           </div>
         </div>
       </article>
+      -->
     </main>
 
     <div class="playback-controls">

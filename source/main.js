@@ -12,9 +12,6 @@ gsap.registerPlugin(ScrollTrigger);
 const start = document.querySelector('[data-start]');
 const playbackControl = document.querySelector('[data-playback]');
 const status = document.querySelector('[data-playback-status]');
-const chapterOne = document.querySelector('#month-one');
-const chapterTwo = document.querySelector('#month-two');
-const firstKiss = document.querySelector('.first-kiss');
 
 const openingReady = Promise.allSettled([
   document.querySelector('[data-opening-photo]').decode(),
@@ -115,10 +112,11 @@ function setUpConfiguredPlayback(config) {
     if (!reveals?.length) continue;
 
     const screen = screenElements.get(id);
+    const waitForStop = id === 'first-kiss' || id === 'first-hearts';
     const completed = new Set();
     completedReveals.set(id, completed);
     const sync = setUpScreenReveals(screen, reveals, {
-      canReveal: () => id !== 'first-kiss' || !playback.isApproachingStop(screen),
+      canReveal: () => !waitForStop || !playback.isApproachingStop(screen),
       onComplete(target) {
         completed.add(target);
         selectChapterSoundtrack();
@@ -130,63 +128,77 @@ function setUpConfiguredPlayback(config) {
 
 void loadStoryConfig().then(setUpConfiguredPlayback);
 
+const chapterOne = document.querySelector('#month-one');
+const chapterTwo = document.querySelector('#month-two');
+const firstKiss = document.querySelector('.first-kiss');
+const inkDestination = document.querySelector('.first-hearts') ?? chapterOne;
 const motion = gsap.matchMedia();
 
-motion.add('(prefers-reduced-motion: no-preference)', () => {
-  const entrance = chapterTwo.querySelector('[data-chapter-entrance]');
-  const photo = chapterTwo.querySelector('[data-chapter-photo]');
+if (firstKiss && inkDestination) {
+  const foreground = firstKiss.querySelector('.first-kiss__closing');
+  const opening = inkDestination.querySelector('.first-hearts__ink, .chapter-one__opening') ?? inkDestination;
 
-  gsap.timeline({
-    defaults: { ease: 'none' },
-    scrollTrigger: {
-      trigger: chapterTwo,
-      start: 'top 95%',
-      end: 'top 12%',
-      scrub: true,
-    },
-  })
-    .fromTo(entrance, { clipPath: 'inset(8% 6% 0% 6% round 28px)' },
-      { clipPath: 'inset(0% 0% 0% 0% round 0px)' })
-    .fromTo(photo, { scale: 1.16 }, { scale: 1 }, '<');
-
-  return setUpInkBleed(firstKiss, chapterOne, firstKiss.querySelector('.first-kiss__closing'));
-});
-
-const clip = document.querySelector('[data-memory-clip]');
-let clipInView = false;
-
-function loadClip() {
-  if (clip.hasAttribute('src')) return;
-
-  clip.poster = clip.dataset.poster;
-  clip.preload = 'metadata';
-  clip.src = clip.dataset.src;
+  motion.add('(prefers-reduced-motion: no-preference)', () =>
+    setUpInkBleed(firstKiss, inkDestination, foreground, opening));
 }
 
-function updateClip() {
-  if (!clipInView || document.hidden) {
-    clip.pause();
-    return;
+// The archived prototype initializes only when both chapter sections are present.
+if (chapterOne && chapterTwo) {
+
+  motion.add('(prefers-reduced-motion: no-preference)', () => {
+    const entrance = chapterTwo.querySelector('[data-chapter-entrance]');
+    const photo = chapterTwo.querySelector('[data-chapter-photo]');
+
+    gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        trigger: chapterTwo,
+        start: 'top 95%',
+        end: 'top 12%',
+        scrub: true,
+      },
+    })
+      .fromTo(entrance, { clipPath: 'inset(8% 6% 0% 6% round 28px)' },
+        { clipPath: 'inset(0% 0% 0% 0% round 0px)' })
+      .fromTo(photo, { scale: 1.16 }, { scale: 1 }, '<');
+  });
+
+  const clip = document.querySelector('[data-memory-clip]');
+  let clipInView = false;
+
+  function loadClip() {
+    if (clip.hasAttribute('src')) return;
+
+    clip.poster = clip.dataset.poster;
+    clip.preload = 'metadata';
+    clip.src = clip.dataset.src;
   }
 
-  loadClip();
-  clip.play().catch(() => {
-    // When autoplay is denied, the poster remains visible.
-  });
+  function updateClip() {
+    if (!clipInView || document.hidden) {
+      clip.pause();
+      return;
+    }
+
+    loadClip();
+    clip.play().catch(() => {
+      // When autoplay is denied, the poster remains visible.
+    });
+  }
+
+  const preloadObserver = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+
+    loadClip();
+    preloadObserver.disconnect();
+  }, { rootMargin: '450px 0px' });
+
+  const visibilityObserver = new IntersectionObserver(([entry]) => {
+    clipInView = entry.isIntersecting && entry.intersectionRatio >= 0.01;
+    updateClip();
+  }, { threshold: 0.01 });
+
+  preloadObserver.observe(clip);
+  visibilityObserver.observe(clip);
+  document.addEventListener('visibilitychange', updateClip);
 }
-
-const preloadObserver = new IntersectionObserver(([entry]) => {
-  if (!entry.isIntersecting) return;
-
-  loadClip();
-  preloadObserver.disconnect();
-}, { rootMargin: '450px 0px' });
-
-const visibilityObserver = new IntersectionObserver(([entry]) => {
-  clipInView = entry.isIntersecting && entry.intersectionRatio >= 0.01;
-  updateClip();
-}, { threshold: 0.01 });
-
-preloadObserver.observe(clip);
-visibilityObserver.observe(clip);
-document.addEventListener('visibilitychange', updateClip);
