@@ -90,6 +90,38 @@ test('autoplay eases into chat, holds for five seconds, and stops at the lilac e
   await expect.poll(entrance).toBeLessThan(-10);
 });
 
+test('reloading picks up changed hold, reveal and music settings from the runtime JSON', async ({ page }) => {
+  await page.goto('/');
+  await page.route('**/story-config.json', async (route) => {
+    const response = await route.fetch();
+    const config = await response.json();
+    const chat = config.screens.find(({ id }) => id === 'first-kiss-chat');
+    chat.holdSeconds = 1.5;
+    chat.reveals[0].delaySeconds = 0.1;
+    chat.reveals[0].durationSeconds = 0.1;
+    config.musicCues[0].screen = chat.id;
+    await route.fulfill({ json: config });
+  });
+  await page.reload();
+  await startButton(page).tap();
+
+  const date = page.locator('#opening-memory-date');
+  await expect(date).toHaveAttribute('data-date-reveal', 'pending');
+  const arrival = await page.waitForFunction(() => {
+    const top = document.querySelector('.opening-memory').getBoundingClientRect().top;
+    return Math.abs(top) < 1 && { y: window.scrollY, time: performance.now() };
+  });
+  const { y, time } = await arrival.jsonValue();
+  await expect(page.locator('[data-soundtrack="pulse"]')).toHaveJSProperty('paused', false);
+  await expect(date.locator('feGaussianBlur')).toHaveAttribute('stdDeviation', '0');
+  expect(await scrollPosition(page)).toBe(y);
+
+  await page.waitForFunction((position) => window.scrollY > position + 1, y, { timeout: 3500 });
+  const hold = await page.evaluate((arrivedAt) => performance.now() - arrivedAt, time);
+  expect(hold).toBeGreaterThan(1300);
+  expect(hold).toBeLessThan(2300);
+});
+
 test('a native swipe before the first Play tap lets playback start from the corner', async ({ page }) => {
   await page.goto('/');
   await expect(startButton(page)).toBeEnabled();

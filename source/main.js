@@ -15,40 +15,83 @@ const chapterOne = document.querySelector('#month-one');
 const chapterTwo = document.querySelector('#month-two');
 const openingMemory = document.querySelector('.opening-memory');
 
-const soundtrack = setUpSoundtrack({
-  control: document.querySelector('[data-music-toggle]'),
-  elements: [...document.querySelectorAll('[data-soundtrack]')],
-  onUnavailable() {
-    status.textContent = 'Не удалось включить музыку для этой главы.';
-  },
-});
-
-setUpPlayback({
-  start,
-  control: playbackControl,
-  status,
-  openingPhoto: document.querySelector('[data-opening-photo]'),
-  stops: [
-    { screen: openingMemory, holdMs: 5000 },
-    { screen: chapterOne, holdMs: 0 },
-  ],
-  onStart: soundtrack.start,
-});
 setUpOpeningControl({ start, control: playbackControl });
-setUpDateReveal(openingMemory);
 
-function selectChapterSoundtrack(trigger) {
-  const month = chapterCues.findLastIndex((cue) => cue.progress > 0);
-  soundtrack.select(month);
+async function loadStoryConfig() {
+  try {
+    const response = await fetch(`${import.meta.env.BASE_URL}story-config.json`, { cache: 'no-cache' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const config = await response.json();
+    if (!Array.isArray(config?.screens) || !Array.isArray(config.musicCues) || !config.tracks) {
+      throw new Error('В настройках истории отсутствуют обязательные разделы.');
+    }
+    return config;
+  } catch (error) {
+    console.error('Не удалось загрузить настройки истории.', error);
+    return { screens: [], tracks: {}, musicCues: [] };
+  }
 }
 
-const chapterCues = [chapterOne, chapterTwo].map((chapter) => ScrollTrigger.create({
-  trigger: chapter,
-  start: 'top center',
-  end: 'max',
-  onUpdate: () => queueMicrotask(selectChapterSoundtrack),
-  onRefresh: () => queueMicrotask(selectChapterSoundtrack),
-}));
+function setUpConfiguredPlayback(config) {
+  const screenElements = new Map([...document.querySelectorAll('[data-story-screen]')]
+    .map((element) => [element.dataset.storyScreen, element]));
+  const screens = config.screens.filter(({ id }) => screenElements.has(id));
+  const stops = screens.filter(({ holdSeconds }) => Number.isFinite(holdSeconds))
+    .map(({ id, holdSeconds }) => ({ screen: screenElements.get(id), holdMs: holdSeconds * 1000 }));
+
+  const trackIndexes = new Map();
+  const audioElements = Object.entries(config.tracks).map(([id, { src }], index) => {
+    const audio = document.createElement('audio');
+    audio.preload = 'none';
+    audio.loop = true;
+    audio.src = src;
+    audio.dataset.soundtrack = id;
+    trackIndexes.set(id, index);
+    return audio;
+  });
+  document.body.append(...audioElements);
+
+  const soundtrack = setUpSoundtrack({
+    control: document.querySelector('[data-music-toggle]'),
+    elements: audioElements,
+    onUnavailable() {
+      status.textContent = 'Не удалось включить музыку для этой главы.';
+    },
+  });
+
+  const cueTracks = new Map(config.musicCues.map(({ screen, track }) => [screen, track]));
+  const chapterCues = screens.filter(({ id }) => cueTracks.has(id)).map(({ id }) => ({
+    trackIndex: trackIndexes.get(cueTracks.get(id)) ?? -1,
+    trigger: ScrollTrigger.create({
+      trigger: screenElements.get(id),
+      start: 'top center',
+      end: 'max',
+      onUpdate: () => queueMicrotask(selectChapterSoundtrack),
+      onRefresh: () => queueMicrotask(selectChapterSoundtrack),
+    }),
+  }));
+
+  function selectChapterSoundtrack() {
+    const cue = chapterCues.findLast(({ trigger }) => trigger.progress > 0);
+    soundtrack.select(cue?.trackIndex ?? -1);
+  }
+
+  selectChapterSoundtrack();
+  setUpPlayback({
+    start,
+    control: playbackControl,
+    status,
+    openingPhoto: document.querySelector('[data-opening-photo]'),
+    stops,
+    onStart: soundtrack.start,
+  });
+
+  const chat = screens.find(({ id }) => id === openingMemory.dataset.storyScreen);
+  const date = chat?.reveals?.find(({ target, after }) => target === 'date' && after === 'screenSettled');
+  if (date) setUpDateReveal(openingMemory, date);
+}
+
+void loadStoryConfig().then(setUpConfiguredPlayback);
 
 const motion = gsap.matchMedia();
 

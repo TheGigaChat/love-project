@@ -1,9 +1,6 @@
 import { gsap } from 'gsap';
 
-const delayMs = 2000;
-const revealSeconds = 0.9;
-
-export function setUpDateReveal(screen) {
+export function setUpDateReveal(screen, { delaySeconds, durationSeconds }) {
   const date = screen.querySelector('figcaption');
   const blur = date.querySelector('feGaussianBlur');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -39,7 +36,7 @@ export function setUpDateReveal(screen) {
     date.dataset.dateReveal = 'running';
     gsap.to(blur, {
       attr: { stdDeviation: 0 },
-      duration: revealSeconds,
+      duration: durationSeconds,
       ease: 'power2.out',
       onComplete: finish,
     });
@@ -47,7 +44,7 @@ export function setUpDateReveal(screen) {
 
   function syncTimer() {
     if (isInView()) {
-      timer ??= window.setTimeout(reveal, delayMs);
+      timer ??= window.setTimeout(reveal, delaySeconds * 1000);
     } else {
       window.clearTimeout(timer);
       timer = undefined;

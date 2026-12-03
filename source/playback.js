@@ -129,8 +129,10 @@ export function setUpPlayback({ start, control, status, openingPhoto, stops, onS
     previousTime = undefined;
     travelStartedAt = undefined;
     holdUntil = undefined;
-    stopIndex = targetY >= screenTop(stops.at(-1).screen) - 1 ? -1
-      : stops.findIndex(({ screen }) => targetY <= screenTop(screen) + 1);
+    const lastStop = stops.at(-1);
+    stopIndex = lastStop && targetY < screenTop(lastStop.screen) - 1
+      ? stops.findIndex(({ screen }) => targetY <= screenTop(screen) + 1)
+      : -1;
     updateControls('Пауза');
     status.textContent = 'Просмотр начался.';
     frame = requestAnimationFrame(advance);

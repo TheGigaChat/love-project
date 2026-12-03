@@ -91,6 +91,8 @@ export function setUpSoundtrack({ control, elements, onUnavailable }) {
   }
 
   function startSoundtrack() {
+    if (!elements.length) return;
+
     const request = ++revision;
 
     try {

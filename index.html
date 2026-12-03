@@ -12,7 +12,7 @@
   </head>
   <body>
     <main>
-      <section class="cover" aria-labelledby="cover-title">
+      <section class="cover" aria-labelledby="cover-title" data-story-screen="intro">
         <h1 id="cover-title" class="cover__title">
           Вход только<br>для Ариши
           <span class="cover__title-glow cover__pulse" aria-hidden="true">Вход только<br>для Ариши</span>
@@ -35,7 +35,7 @@
         <noscript><p>Пролистай вниз, чтобы читать дальше.</p></noscript>
       </section>
 
-      <section class="opening-memory" aria-labelledby="opening-memory-date">
+      <section class="opening-memory" aria-labelledby="opening-memory-date" data-story-screen="first-kiss-chat">
         <figure class="opening-memory__message">
           <img src="/media/month-01/screenshots/after-first-kiss.webp" width="407" height="54" fetchpriority="high"
             alt="У меня ощущение, блин, что мне всё, что было после 8 вечера, приснилось 😭" data-opening-photo>
@@ -51,7 +51,7 @@
         </figure>
       </section>
 
-      <article id="month-one" class="chapter-one" aria-labelledby="month-one-title">
+      <article id="month-one" class="chapter-one" aria-labelledby="month-one-title" data-story-screen="lilac-opening">
         <section class="chapter-one__opening shell">
           <div class="chapter-one__intro">
             <p class="eyebrow"><span class="rule" aria-hidden="true"></span> Месяц 01</p>
@@ -88,7 +88,7 @@
         </section>
       </article>
 
-      <article id="month-two" class="chapter-two" aria-labelledby="month-two-title">
+      <article id="month-two" class="chapter-two" aria-labelledby="month-two-title" data-story-screen="month-two-opening">
         <div class="chapter-two__scene" data-chapter-entrance>
           <div class="chapter-two__layout shell">
             <div class="chapter-two__copy">
@@ -107,9 +107,6 @@
         </div>
       </article>
     </main>
-
-    <audio preload="none" loop src="/media/month-01/music/GRILLYAZH%20-%20%D0%9F%D1%83%D0%BB%D1%8C%D1%81.mp3" data-soundtrack></audio>
-    <audio preload="none" loop src="/media/test-data/music/Save%20me%20-%20Patrick%20Patrikios.mp3" data-soundtrack></audio>
 
     <div class="playback-controls">
       <button class="play-button music-toggle" type="button" data-music-toggle hidden>Выключить музыку</button>

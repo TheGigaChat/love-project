@@ -1,0 +1,28 @@
+{
+  "screens": [
+    { "id": "intro", "name": "Вступление" },
+    {
+      "id": "first-kiss-chat",
+      "name": "Чат после первого поцелуя",
+      "holdSeconds": 5,
+      "reveals": [
+        {
+          "target": "date",
+          "after": "screenSettled",
+          "delaySeconds": 2,
+          "durationSeconds": 0.9
+        }
+      ]
+    },
+    { "id": "lilac-opening", "name": "Начало первой главы", "holdSeconds": 0 },
+    { "id": "month-two-opening", "name": "Начало второй главы" }
+  ],
+  "tracks": {
+    "pulse": { "src": "/media/month-01/music/GRILLYAZH - Пульс.mp3" },
+    "save-me": { "src": "/media/test-data/music/Save me - Patrick Patrikios.mp3" }
+  },
+  "musicCues": [
+    { "screen": "lilac-opening", "track": "pulse" },
+    { "screen": "month-two-opening", "track": "save-me" }
+  ]
+}
