@@ -81,10 +81,9 @@ void main() {
   float ink = 1.0 - smoothstep(-feather, feather, s);
   vec4 base = paint(d, ink);
 
-  vec3 wine = vec3(0.42, 0.14, 0.24);
   float rim = (1.0 - smoothstep(0.3, 4.5, abs(s + 1.3))) * (0.32 + 0.68 * fray);
   float room = smoothstep(0.0, 8.0, vPx.y) * smoothstep(0.0, 8.0, uSize.y - vPx.y);
-  outColor = (vec4(wine * rim, rim) + base * (1.0 - rim)) * room;
+  outColor = (vec4(uChapter * rim, rim) + base * (1.0 - rim)) * room;
 }`;
 
 function createProgram(gl) {
