@@ -176,31 +176,45 @@ test('reduced motion moves the control immediately in both directions', async ({
   expect(await start.isVisible()).toBe(true);
 });
 
-test('the date gets a fresh delay after leaving chat and finishes once it has started', async ({ page }) => {
+test('the chat matches the reference layout and resumes its pending reveal on a revisit', async ({ page }) => {
   await page.goto('/');
   const chat = page.locator('.opening-memory');
   const date = chat.locator('figcaption');
   const text = date.locator('span');
-  const blur = date.locator('feGaussianBlur');
+  const question = chat.locator('[data-reveal-target="question"]');
+  const photo = chat.locator('img');
   const enter = () => chat.evaluate((screen) => screen.scrollIntoView({ block: 'start' }));
   const leave = () => page.evaluate(() => window.scrollTo(0, 0));
 
   await enter();
-  await expect(chat.locator('img')).toBeInViewport();
+  await expect(photo).toBeInViewport();
+  await expect(question).toHaveText('Ты помнишь когда ты это сказала?', { useInnerText: true });
   await expect(text).toHaveCSS('opacity', '0');
-  await page.waitForTimeout(1000);
+  const [screenBox, photoBox, dateBox, questionBox] = await Promise.all(
+    [chat, photo, text, question].map((element) => element.boundingBox()),
+  );
+  expect((photoBox.y - screenBox.y) / screenBox.height).toBeCloseTo(0.227, 2);
+  expect((questionBox.y + questionBox.height / 2 - screenBox.y) / screenBox.height).toBeCloseTo(0.5, 2);
+  expect(dateBox.y - photoBox.y - photoBox.height).toBeGreaterThan(20);
+  expect(dateBox.x + dateBox.width).toBeCloseTo(photoBox.x + photoBox.width);
+
+  await expect(question).toHaveAttribute('data-reveal-state', 'running');
+  await expect(question).not.toHaveAttribute('data-reveal-state', /pending|running/);
+  await expect(date).toHaveAttribute('data-reveal-state', 'pending');
+  await page.waitForTimeout(800);
   await leave();
   await expect(chat).not.toBeInViewport();
-  await page.waitForTimeout(1200);
-  await expect(date).toHaveAttribute('data-date-reveal', 'pending');
+  await page.waitForTimeout(1900);
+  await expect(date).toHaveAttribute('data-reveal-state', 'pending');
 
   await enter();
+  await expect(question.locator('span')).toHaveCSS('filter', 'none');
   await page.waitForTimeout(1000);
-  await expect(date).toHaveAttribute('data-date-reveal', 'pending');
-  await page.waitForFunction(() => document.querySelector('#opening-memory-date').dataset.dateReveal === 'running');
-  await expect(text).toHaveCSS('filter', /opening-date-filter/);
+  await expect(date).toHaveAttribute('data-reveal-state', 'pending');
+  await page.waitForFunction(() => document.querySelector('#opening-memory-date').dataset.revealState === 'running');
+  await expect(text).toHaveCSS('filter', /opening-reveal-filter/);
   await leave();
-  await expect(blur).toHaveAttribute('stdDeviation', '0');
+  await expect(date).not.toHaveAttribute('data-reveal-state', /pending|running/);
   await expect(text).toHaveCSS('filter', 'none');
 
   await enter();

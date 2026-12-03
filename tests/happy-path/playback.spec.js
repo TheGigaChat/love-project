@@ -73,8 +73,8 @@ test('autoplay eases into chat, holds for five seconds, and stops at the lilac e
   await expect(first).toHaveJSProperty('paused', true);
 
   const date = page.locator('#opening-memory-date');
-  await expect(date).toHaveAttribute('data-date-reveal', 'pending');
-  await expect(date.locator('feGaussianBlur')).toHaveAttribute('stdDeviation', '0', { timeout: 4000 });
+  await expect(date).toHaveAttribute('data-reveal-state', 'pending');
+  await expect(date).not.toHaveAttribute('data-reveal-state', /pending|running/, { timeout: 4900 });
   expect(await scrollPosition(page)).toBe(settledAt);
 
   await page.waitForFunction((y) => window.scrollY > y + 1, settledAt, { timeout: 7000 });
@@ -97,8 +97,9 @@ test('reloading picks up changed hold, reveal and music settings from the runtim
     const config = await response.json();
     const chat = config.screens.find(({ id }) => id === 'first-kiss-chat');
     chat.holdSeconds = 1.5;
-    chat.reveals[0].delaySeconds = 0.1;
-    chat.reveals[0].durationSeconds = 0.1;
+    const date = chat.reveals.find(({ target }) => target === 'date');
+    date.delaySeconds = 0.1;
+    date.durationSeconds = 0.1;
     config.musicCues[0].screen = chat.id;
     await route.fulfill({ json: config });
   });
@@ -106,14 +107,14 @@ test('reloading picks up changed hold, reveal and music settings from the runtim
   await startButton(page).tap();
 
   const date = page.locator('#opening-memory-date');
-  await expect(date).toHaveAttribute('data-date-reveal', 'pending');
+  await expect(date).toHaveAttribute('data-reveal-state', 'pending');
   const arrival = await page.waitForFunction(() => {
     const top = document.querySelector('.opening-memory').getBoundingClientRect().top;
     return Math.abs(top) < 1 && { y: window.scrollY, time: performance.now() };
   });
   const { y, time } = await arrival.jsonValue();
   await expect(page.locator('[data-soundtrack="pulse"]')).toHaveJSProperty('paused', false);
-  await expect(date.locator('feGaussianBlur')).toHaveAttribute('stdDeviation', '0');
+  await expect(date).not.toHaveAttribute('data-reveal-state', /pending|running/);
   expect(await scrollPosition(page)).toBe(y);
 
   await page.waitForFunction((position) => window.scrollY > position + 1, y, { timeout: 3500 });

@@ -39,9 +39,9 @@
         <figure class="opening-memory__message">
           <img src="/media/month-01/screenshots/after-first-kiss.webp" width="407" height="54" fetchpriority="high"
             alt="У меня ощущение, блин, что мне всё, что было после 8 вечера, приснилось 😭" data-opening-photo>
-          <figcaption id="opening-memory-date">
-            <svg class="opening-memory__date-filter" width="0" height="0" aria-hidden="true">
-              <filter id="opening-date-filter" x="-25%" y="-100%" width="150%" height="300%" color-interpolation-filters="sRGB">
+          <figcaption id="opening-memory-date" data-reveal-target="date">
+            <svg class="opening-memory__reveal-filter" width="0" height="0" aria-hidden="true">
+              <filter id="opening-reveal-filter" x="-25%" y="-100%" width="150%" height="300%" color-interpolation-filters="sRGB">
                 <feGaussianBlur in="SourceGraphic" stdDeviation="16"/>
                 <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 14 -4.5"/>
               </filter>
@@ -49,6 +49,9 @@
             <span>5 сентября</span>
           </figcaption>
         </figure>
+        <p class="opening-memory__question" data-reveal-target="question">
+          <span>Ты помнишь<br>когда ты это сказала?</span>
+        </p>
       </section>
 
       <article id="month-one" class="chapter-one" aria-labelledby="month-one-title" data-story-screen="lilac-opening">

@@ -1,0 +1,83 @@
+import { gsap } from 'gsap';
+
+export function setUpChatReveals(screen, reveals) {
+  const targets = new Map([...screen.querySelectorAll('[data-reveal-target]')]
+    .map((element) => [element.dataset.revealTarget, element]));
+  const orderedTargets = new Set(['screenSettled']);
+  const steps = [];
+  for (const { target, after, delaySeconds, durationSeconds } of reveals) {
+    const element = targets.get(target);
+    if (!element || !orderedTargets.has(after) || orderedTargets.has(target)) continue;
+
+    orderedTargets.add(target);
+    element.dataset.revealState = 'pending';
+    steps.push({ element, delaySeconds, durationSeconds });
+  }
+  if (!steps.length) return;
+
+  const blur = screen.querySelector('feGaussianBlur');
+  const initialBlur = blur.getAttribute('stdDeviation');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let timer;
+  let stepIndex = 0;
+  let running = false;
+
+  function isInView() {
+    const viewportHeight = document.documentElement.clientHeight;
+    const { top, bottom, height } = screen.getBoundingClientRect();
+    const visibleHeight = Math.min(bottom, viewportHeight) - Math.max(top, 0);
+    // Wait until the chat fills the screen, with room for mobile browser chrome and rounding.
+    return !document.hidden && visibleHeight >= 0.96 * Math.min(height, viewportHeight);
+  }
+
+  function reveal() {
+    timer = undefined;
+    if (!isInView()) return;
+
+    const { element, durationSeconds } = steps[stepIndex];
+
+    function finish() {
+      delete element.dataset.revealState;
+      stepIndex += 1;
+      running = false;
+      if (stepIndex === steps.length) {
+        window.removeEventListener('scroll', syncTimer);
+        window.removeEventListener('resize', syncTimer);
+        document.removeEventListener('visibilitychange', syncTimer);
+      } else {
+        syncTimer();
+      }
+    }
+
+    if (reducedMotion.matches) {
+      finish();
+      return;
+    }
+
+    running = true;
+    blur.setAttribute('stdDeviation', initialBlur);
+    element.dataset.revealState = 'running';
+    gsap.to(blur, {
+      attr: { stdDeviation: 0 },
+      duration: durationSeconds,
+      ease: 'power2.out',
+      onComplete: finish,
+    });
+  }
+
+  function syncTimer() {
+    if (running) return;
+
+    if (isInView()) {
+      timer ??= window.setTimeout(reveal, steps[stepIndex].delaySeconds * 1000);
+    } else {
+      window.clearTimeout(timer);
+      timer = undefined;
+    }
+  }
+
+  window.addEventListener('scroll', syncTimer, { passive: true });
+  window.addEventListener('resize', syncTimer);
+  document.addEventListener('visibilitychange', syncTimer);
+  syncTimer();
+}

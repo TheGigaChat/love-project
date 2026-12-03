@@ -1,6 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { setUpDateReveal } from './date-reveal.js';
+import { setUpChatReveals } from './chat-reveals.js';
 import { setUpInkBleed } from './ink-bleed.js';
 import { setUpOpeningControl } from './opening-control.js';
 import { setUpPlayback } from './playback.js';
@@ -87,8 +87,7 @@ function setUpConfiguredPlayback(config) {
   });
 
   const chat = screens.find(({ id }) => id === openingMemory.dataset.storyScreen);
-  const date = chat?.reveals?.find(({ target, after }) => target === 'date' && after === 'screenSettled');
-  if (date) setUpDateReveal(openingMemory, date);
+  if (chat?.reveals?.length) setUpChatReveals(openingMemory, chat.reveals);
 }
 
 void loadStoryConfig().then(setUpConfiguredPlayback);

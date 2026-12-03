@@ -4,13 +4,19 @@
     {
       "id": "first-kiss-chat",
       "name": "Чат после первого поцелуя",
-      "holdSeconds": 5,
+      "holdSeconds": 7,
       "reveals": [
         {
-          "target": "date",
+          "target": "question",
           "after": "screenSettled",
-          "delaySeconds": 2,
-          "durationSeconds": 0.9
+          "delaySeconds": 0.5,
+          "durationSeconds": 1
+        },
+        {
+          "target": "date",
+          "after": "question",
+          "delaySeconds": 3,
+          "durationSeconds": 1
         }
       ]
     },
