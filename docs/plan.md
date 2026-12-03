@@ -89,6 +89,14 @@ The first configuration can look like this:
 4. Use AI to compare layout ideas or implement one motion change at a time. Try the result on a phone before developing the next effect.
 5. Watch the chapter in order, then scroll back and resume from inside it. Review its handoff to the next month.
 
+### Month 01 · First kiss
+
+1. **Loop the pixel-art sprite.** Load [the transparent 256 × 256 sheet](../public/media/month-01/photo/sprite-sheet.png) once. Use a JavaScript `for` loop to map the twelve 64 × 85 frames in reading order. For frame index `i`, use `x = (i % 4) * 64` and `y = Math.floor(i / 4) * 85`, leaving the bottom transparent pixel row outside the animation. Draw onto a transparent 64 × 85 canvas with pixelated scaling. Show the first frame as soon as the sheet is ready. Use `requestAnimationFrame` and elapsed time to advance every `2000 / 12` milliseconds. Clear the canvas before each frame and wrap with `% 12` for a continuous two-second loop. Pause drawing offscreen and show a still frame for reduced motion.
+2. **Build the `first-kiss` screen.** Make it the first black screen after the intro and rename the existing chat screen to `after-first-kiss` in the markup and configuration. Match the reference’s text sizes and alignment, with the transparent sprite loop visible immediately in the center. Set an eight-second hold in `story-config.json` before advancing to `after-first-kiss`. Use the existing text reveal effect and configure the sequence in the JSON.
+   - One second after arrival, reveal the upper-left «Под эту песню мы впервые поцеловались».
+   - Two seconds after the first reveal finishes, reveal the right-aligned «Но эта песня — это мой язык любви». Use an `afterReveal` music cue on that reveal’s target ID to crossfade from «Пульс» to «Нервы — Счастье караоке» once the text finishes revealing. Cue «Пульс» early enough to be playing at that point and use the existing crossfade.
+   - Two seconds after the second reveal finishes, reveal the lower-left «Так-то лучше».
+
 ## Local testing and deployment
 
 Use Vite on the same Wi-Fi network to test the prototype on a phone. Host the public static site on Vercel Hobby and keep the GitHub repository private. Connect the private personal GitHub repository once the local prototype is ready for remote testing. Use the Vite preset to build with npm run build and publish dist. Use Vercel preview deployments to review changes on a phone before merging to the production branch.
