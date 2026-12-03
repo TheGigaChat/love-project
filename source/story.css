@@ -175,6 +175,14 @@ h1, h2, h3, p, figure { margin: 0; }
   text-align: right;
 }
 
+.opening-memory__date-filter { position: absolute; }
+.opening-memory__message figcaption span { display: inline-block; }
+.opening-memory__message [data-date-reveal='pending'] span { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .opening-memory__message [data-date-reveal='running'] span { filter: url(#opening-date-filter); }
+}
+
 .read-link {
   display: inline-flex;
   align-items: center;

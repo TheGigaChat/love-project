@@ -72,6 +72,11 @@ test('autoplay eases into chat, holds for five seconds, and stops at the lilac e
   await expect(playback).toHaveAccessibleName('Пауза');
   await expect(first).toHaveJSProperty('paused', true);
 
+  const date = page.locator('#opening-memory-date');
+  await expect(date).toHaveAttribute('data-date-reveal', 'pending');
+  await expect(date.locator('feGaussianBlur')).toHaveAttribute('stdDeviation', '0', { timeout: 4000 });
+  expect(await scrollPosition(page)).toBe(settledAt);
+
   await page.waitForFunction((y) => window.scrollY > y + 1, settledAt, { timeout: 7000 });
   const heldFor = await page.evaluate((start) => performance.now() - start, holdStarted);
   expect(heldFor).toBeGreaterThan(4800);

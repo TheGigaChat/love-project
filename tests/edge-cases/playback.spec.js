@@ -176,6 +176,40 @@ test('reduced motion moves the control immediately in both directions', async ({
   expect(await start.isVisible()).toBe(true);
 });
 
+test('the date gets a fresh delay after leaving chat and finishes once it has started', async ({ page }) => {
+  await page.goto('/');
+  const chat = page.locator('.opening-memory');
+  const date = chat.locator('figcaption');
+  const text = date.locator('span');
+  const blur = date.locator('feGaussianBlur');
+  const enter = () => chat.evaluate((screen) => screen.scrollIntoView({ block: 'start' }));
+  const leave = () => page.evaluate(() => window.scrollTo(0, 0));
+
+  await enter();
+  await expect(chat.locator('img')).toBeInViewport();
+  await expect(text).toHaveCSS('opacity', '0');
+  await page.waitForTimeout(1000);
+  await leave();
+  await expect(chat).not.toBeInViewport();
+  await page.waitForTimeout(1200);
+  await expect(date).toHaveAttribute('data-date-reveal', 'pending');
+
+  await enter();
+  await page.waitForTimeout(1000);
+  await expect(date).toHaveAttribute('data-date-reveal', 'pending');
+  await page.waitForFunction(() => document.querySelector('#opening-memory-date').dataset.dateReveal === 'running');
+  await expect(text).toHaveCSS('filter', /opening-date-filter/);
+  await leave();
+  await expect(blur).toHaveAttribute('stdDeviation', '0');
+  await expect(text).toHaveCSS('filter', 'none');
+
+  await enter();
+  await expect(text).toHaveCSS('opacity', '1');
+  await expect(text).toBeInViewport();
+  await page.reload();
+  await expect(text).toHaveCSS('opacity', '0');
+});
+
 test('Ink Bleed keeps moving while scroll stays fixed', async ({ page }) => {
   await page.goto('/');
   const chapter = page.locator('#month-one');

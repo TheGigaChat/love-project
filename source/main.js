@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { setUpDateReveal } from './date-reveal.js';
 import { setUpInkBleed } from './ink-bleed.js';
 import { setUpOpeningControl } from './opening-control.js';
 import { setUpPlayback } from './playback.js';
@@ -34,6 +35,7 @@ setUpPlayback({
   onStart: soundtrack.start,
 });
 setUpOpeningControl({ start, control: playbackControl });
+setUpDateReveal(openingMemory);
 
 function selectChapterSoundtrack(trigger) {
   const month = chapterCues.findLastIndex((cue) => cue.progress > 0);
