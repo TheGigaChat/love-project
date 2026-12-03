@@ -1,6 +1,6 @@
 import { gsap } from 'gsap';
 
-export function setUpChatReveals(screen, reveals) {
+export function setUpScreenReveals(screen, reveals, { canReveal, onComplete }) {
   const targets = new Map([...screen.querySelectorAll('[data-reveal-target]')]
     .map((element) => [element.dataset.revealTarget, element]));
   const orderedTargets = new Set(['screenSettled']);
@@ -11,7 +11,7 @@ export function setUpChatReveals(screen, reveals) {
 
     orderedTargets.add(target);
     element.dataset.revealState = 'pending';
-    steps.push({ element, delaySeconds, durationSeconds });
+    steps.push({ target, element, delaySeconds, durationSeconds });
   }
   if (!steps.length) return;
 
@@ -26,18 +26,19 @@ export function setUpChatReveals(screen, reveals) {
     const viewportHeight = document.documentElement.clientHeight;
     const { top, bottom, height } = screen.getBoundingClientRect();
     const visibleHeight = Math.min(bottom, viewportHeight) - Math.max(top, 0);
-    // Wait until the chat fills the screen, with room for mobile browser chrome and rounding.
-    return !document.hidden && visibleHeight >= 0.96 * Math.min(height, viewportHeight);
+    // Leave room for mobile browser chrome and rounding when scrolling manually.
+    return !document.hidden && canReveal() && visibleHeight >= 0.96 * Math.min(height, viewportHeight);
   }
 
   function reveal() {
     timer = undefined;
     if (!isInView()) return;
 
-    const { element, durationSeconds } = steps[stepIndex];
+    const { target, element, durationSeconds } = steps[stepIndex];
 
     function finish() {
       delete element.dataset.revealState;
+      onComplete(target);
       stepIndex += 1;
       running = false;
       if (stepIndex === steps.length) {
@@ -66,7 +67,7 @@ export function setUpChatReveals(screen, reveals) {
   }
 
   function syncTimer() {
-    if (running) return;
+    if (running || stepIndex === steps.length) return;
 
     if (isInView()) {
       timer ??= window.setTimeout(reveal, steps[stepIndex].delaySeconds * 1000);
@@ -80,4 +81,5 @@ export function setUpChatReveals(screen, reveals) {
   window.addEventListener('resize', syncTimer);
   document.addEventListener('visibilitychange', syncTimer);
   syncTimer();
+  return syncTimer;
 }

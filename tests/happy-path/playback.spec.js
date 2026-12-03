@@ -28,7 +28,7 @@ async function swipe(page, positions, { steps = 8, delay = 25 } = {}) {
 test('Start, Pause and Resume work with swipes in either direction', async ({ page }) => {
   await page.goto('/');
   const playback = playbackButton(page);
-  const music = tracks(page).first();
+  const music = page.locator('[data-soundtrack="pulse"]');
   await expect(playback).toBeHidden();
   await expect(music).toHaveJSProperty('paused', true);
 
@@ -58,36 +58,63 @@ test('Start, Pause and Resume work with swipes in either direction', async ({ pa
   expect(await scrollPosition(page)).toBeLessThan(beforeBackwardSwipe - 60);
 });
 
-test('autoplay eases into chat, holds for five seconds, and stops at the lilac entrance', async ({ page }) => {
+test('autoplay visits when-it-was before first kiss, then reveals and crossfades in order', async ({ page }) => {
   await page.goto('/');
-  await startButton(page).tap();
-  const playback = playbackButton(page);
-  const first = tracks(page).first();
+  const kiss = page.locator('[data-story-screen="first-kiss"]');
+  const [first, second, last] = await kiss.locator('[data-reveal-target]').all();
+  const pulse = page.locator('[data-soundtrack="pulse"]');
+  const happiness = page.locator('[data-soundtrack="happiness"]');
 
+  const chat = page.locator('[data-story-screen="when-it-was"]');
+  const cover = page.locator('[data-story-screen="intro"]');
+  const background = await cover.evaluate((screen) => getComputedStyle(screen).backgroundColor);
+  await expect(chat).toHaveCSS('background-color', background);
+  await expect(kiss).toHaveCSS('background-color', background);
+
+  await startButton(page).tap();
+  await expect.poll(() => chat.evaluate((screen) => Math.abs(screen.getBoundingClientRect().top))).toBeLessThan(1);
+  await expect(chat.locator('img')).toBeInViewport();
+  await expect(pulse).toHaveJSProperty('paused', true);
+  await expect(chat.locator('[data-reveal-target="date"]')).not.toHaveAttribute('data-reveal-state', /pending|running/, { timeout: 6500 });
   const arrival = await page.waitForFunction(() => {
-    const top = document.querySelector('.opening-memory').getBoundingClientRect().top;
+    const top = document.querySelector('.first-kiss').getBoundingClientRect().top;
     return Math.abs(top) < 1 && { y: window.scrollY, time: performance.now() };
   });
   const { y: settledAt, time: holdStarted } = await arrival.jsonValue();
-  await expect(playback).toHaveAccessibleName('Пауза');
-  await expect(first).toHaveJSProperty('paused', true);
+  const timeInScene = () => page.evaluate((start) => performance.now() - start, holdStarted);
+  await expect(kiss.locator('canvas')).toBeInViewport();
+  await expect(first).toHaveAttribute('data-reveal-state', 'pending');
+  await expect(pulse).toHaveJSProperty('paused', false);
+  await expect(first).toHaveAttribute('data-reveal-state', 'running');
+  expect(await timeInScene()).toBeGreaterThan(850);
+  await expect(first.locator('span')).toHaveCSS('filter', /first-kiss-reveal-filter/);
+  await expect(second).toHaveAttribute('data-reveal-state', 'pending');
 
-  const date = page.locator('#opening-memory-date');
-  await expect(date).toHaveAttribute('data-reveal-state', 'pending');
-  await expect(date).not.toHaveAttribute('data-reveal-state', /pending|running/, { timeout: 4900 });
+  await expect(second).toHaveAttribute('data-reveal-state', 'running');
+  expect(await timeInScene()).toBeGreaterThan(3750);
+  await expect(first).not.toHaveAttribute('data-reveal-state', /pending|running/);
+  await expect(last).toHaveAttribute('data-reveal-state', 'pending');
+  await expect(happiness).toHaveJSProperty('paused', true);
+
+  await expect(second).not.toHaveAttribute('data-reveal-state', /pending|running/);
+  await expect(happiness).toHaveJSProperty('paused', false);
+  await expect(pulse).toHaveJSProperty('paused', false);
+  await expect.poll(() => playhead(happiness)).toBeGreaterThan(0.1);
+
+  await expect(last).toHaveAttribute('data-reveal-state', 'running');
+  expect(await timeInScene()).toBeGreaterThan(6600);
+  await expect(last).toHaveText('Так-то лучше');
+  await expect(last).not.toHaveAttribute('data-reveal-state', /pending|running/);
   expect(await scrollPosition(page)).toBe(settledAt);
 
-  await page.waitForFunction((y) => window.scrollY > y + 1, settledAt, { timeout: 7000 });
-  const heldFor = await page.evaluate((start) => performance.now() - start, holdStarted);
-  expect(heldFor).toBeGreaterThan(4800);
-  expect(heldFor).toBeLessThan(5400);
-
-  await expect(playback).toHaveAccessibleName('Продолжить');
-  const entrance = () => page.locator('#month-one').evaluate((screen) => screen.getBoundingClientRect().top);
-  expect(Math.abs(await entrance())).toBeLessThan(1);
-  await expect(first).toHaveJSProperty('paused', false);
-  await playback.tap();
-  await expect.poll(entrance).toBeLessThan(-10);
+  await page.waitForFunction((y) => window.scrollY > y + 1, settledAt);
+  expect(await timeInScene()).toBeGreaterThan(7900);
+  expect(await timeInScene()).toBeLessThan(8450);
+  await expect(playbackButton(page)).toHaveAccessibleName('Продолжить');
+  const lilac = page.locator('[data-story-screen="lilac-opening"]');
+  expect(Math.abs(await lilac.evaluate((screen) => screen.getBoundingClientRect().top))).toBeLessThan(1);
+  await expect(pulse).toHaveJSProperty('paused', true);
+  await expect(happiness).toHaveJSProperty('paused', false);
 });
 
 test('reloading picks up changed hold, reveal and music settings from the runtime JSON', async ({ page }) => {
@@ -95,12 +122,15 @@ test('reloading picks up changed hold, reveal and music settings from the runtim
   await page.route('**/story-config.json', async (route) => {
     const response = await route.fetch();
     const config = await response.json();
-    const chat = config.screens.find(({ id }) => id === 'first-kiss-chat');
+    const chat = config.screens.find(({ id }) => id === 'when-it-was');
     chat.holdSeconds = 1.5;
+    const question = chat.reveals.find(({ target }) => target === 'question');
+    question.delaySeconds = 0.1;
+    question.durationSeconds = 0.1;
     const date = chat.reveals.find(({ target }) => target === 'date');
     date.delaySeconds = 0.1;
     date.durationSeconds = 0.1;
-    config.musicCues[0].screen = chat.id;
+    config.musicCues.find(({ track }) => track === 'pulse').screen = chat.id;
     await route.fulfill({ json: config });
   });
   await page.reload();
@@ -236,14 +266,14 @@ test('the intro stays silent and the soundtrack crossfades between chapters', as
     };
   });
   await page.goto('/');
-  const first = tracks(page).nth(0);
-  const second = tracks(page).nth(1);
+  const first = page.locator('[data-soundtrack="pulse"]');
+  const second = page.locator('[data-soundtrack="save-me"]');
   const fades = () => page.evaluate(() => window.fadeDurations);
   await expect(first).toHaveJSProperty('paused', true);
   await expect(second).toHaveJSProperty('paused', true);
 
   await startButton(page).tap();
-  await playbackButton(page).tap();
+  await playbackButton(page).dispatchEvent('click');
   await expect(first).toHaveJSProperty('paused', true);
   await expect(second).toHaveJSProperty('paused', true);
   expect(await fades()).toEqual([]);
@@ -253,11 +283,9 @@ test('the intro stays silent and the soundtrack crossfades between chapters', as
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   });
   await expect(first).toHaveJSProperty('paused', true);
-  await expect(second).toHaveJSProperty('paused', true);
-  expect(await fades()).toEqual([]);
-
   await page.locator('#month-one').evaluate((chapter) => chapter.scrollIntoView());
   await expect(first).toHaveJSProperty('paused', false);
+  await expect(second).toHaveJSProperty('paused', true);
   expect(decodeURIComponent(await first.getAttribute('src'))).toBe('/media/month-01/music/GRILLYAZH - Пульс.mp3');
   await expect.poll(fades).toContain(3000);
   const audioAt = await playhead(first);

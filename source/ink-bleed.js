@@ -109,7 +109,7 @@ function createProgram(gl) {
   return null;
 }
 
-export function setUpInkBleed(intro, chapter) {
+export function setUpInkBleed(previousScreen, chapter, foreground) {
   const canvas = document.createElement('canvas');
   const gl = canvas.getContext('webgl2', { antialias: false, depth: false, premultipliedAlpha: true });
   if (!gl) return;
@@ -117,7 +117,6 @@ export function setUpInkBleed(intro, chapter) {
   let program = createProgram(gl);
   if (!program) return;
 
-  const message = intro.querySelector('.opening-memory__message');
   const opening = chapter.querySelector('.chapter-one__opening');
   let above = 0;
   let below = 0;
@@ -137,15 +136,15 @@ export function setUpInkBleed(intro, chapter) {
     const names = ['uSize', 'uEdge', 'uTravel', 'uIntro', 'uChapter'];
     uniforms = Object.fromEntries(names.map((name) => [name, gl.getUniformLocation(program, name)]));
     gl.useProgram(program);
-    gl.uniform3fv(uniforms.uIntro, gsap.utils.splitColor(getComputedStyle(intro).backgroundColor).slice(0, 3).map((channel) => channel / 255));
+    gl.uniform3fv(uniforms.uIntro, gsap.utils.splitColor(getComputedStyle(previousScreen).backgroundColor).slice(0, 3).map((channel) => channel / 255));
     gl.uniform3fv(uniforms.uChapter, gsap.utils.splitColor(getComputedStyle(chapter).backgroundColor).slice(0, 3).map((channel) => channel / 255));
   }
 
   function measure() {
-    // Keep the strip between the chat message and the opening chapter content.
+    // Keep the strip clear of the last line and the opening chapter content.
     const box = chapter.getBoundingClientRect();
     const padding = parseFloat(getComputedStyle(opening).paddingTop);
-    above = Math.max(0, Math.min(172, Math.floor(box.top - message.getBoundingClientRect().bottom - 12)));
+    above = Math.max(0, Math.min(172, Math.floor(box.top - foreground.getBoundingClientRect().bottom - 12)));
     below = Math.max(0, Math.floor(padding - 12));
     width = box.width;
   }
@@ -211,7 +210,7 @@ export function setUpInkBleed(intro, chapter) {
   bindProgram();
   updateGeometry();
   intersection.observe(canvas);
-  for (const element of [intro, message, chapter, opening]) geometry.observe(element);
+  for (const element of [previousScreen, foreground, chapter, opening]) geometry.observe(element);
   window.addEventListener('resize', updateGeometry);
   document.addEventListener('visibilitychange', syncDrawing);
   canvas.addEventListener('webglcontextlost', onContextLost);

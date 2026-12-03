@@ -35,12 +35,12 @@
         <noscript><p>Пролистай вниз, чтобы читать дальше.</p></noscript>
       </section>
 
-      <section class="opening-memory" aria-labelledby="opening-memory-date" data-story-screen="first-kiss-chat">
+      <section class="opening-memory" aria-labelledby="opening-memory-date" data-story-screen="when-it-was">
         <figure class="opening-memory__message">
           <img src="/media/month-01/screenshots/after-first-kiss.webp" width="407" height="54" fetchpriority="high"
             alt="У меня ощущение, блин, что мне всё, что было после 8 вечера, приснилось 😭" data-opening-photo>
           <figcaption id="opening-memory-date" data-reveal-target="date">
-            <svg class="opening-memory__reveal-filter" width="0" height="0" aria-hidden="true">
+            <svg class="reveal-filter" width="0" height="0" aria-hidden="true">
               <filter id="opening-reveal-filter" x="-25%" y="-100%" width="150%" height="300%" color-interpolation-filters="sRGB">
                 <feGaussianBlur in="SourceGraphic" stdDeviation="16"/>
                 <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 14 -4.5"/>
@@ -52,6 +52,26 @@
         <p class="opening-memory__question" data-reveal-target="question">
           <span>Ты помнишь<br>когда ты это сказала?</span>
         </p>
+      </section>
+
+      <section class="first-kiss" aria-labelledby="first-kiss-title" data-story-screen="first-kiss">
+        <div class="first-kiss__layout">
+          <svg class="reveal-filter" width="0" height="0" aria-hidden="true">
+            <filter id="first-kiss-reveal-filter" x="-25%" y="-100%" width="150%" height="300%" color-interpolation-filters="sRGB">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="16"/>
+              <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 14 -4.5"/>
+            </filter>
+          </svg>
+          <h2 id="first-kiss-title" data-reveal-target="first-kiss-line">
+            <span>Под эту песню<br>мы впервые<br>поцеловались</span>
+          </h2>
+          <canvas class="first-kiss__sprite" width="64" height="85" role="img" aria-label="Первый поцелуй в пиксельной анимации"
+            data-kiss-sprite="/media/month-01/photo/sprite-sheet.png"></canvas>
+          <p class="first-kiss__answer" data-reveal-target="language-of-love">
+            <span>Но эта песня — это<br>мой язык любви</span>
+          </p>
+          <p class="first-kiss__closing" data-reveal-target="thats-better"><span>Так-то лучше</span></p>
+        </div>
       </section>
 
       <article id="month-one" class="chapter-one" aria-labelledby="month-one-title" data-story-screen="lilac-opening">

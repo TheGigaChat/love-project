@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { setUpChatReveals } from './chat-reveals.js';
+import { setUpScreenReveals } from './chat-reveals.js';
+import { setUpKissSprite } from './kiss-sprite.js';
 import { setUpInkBleed } from './ink-bleed.js';
 import { setUpOpeningControl } from './opening-control.js';
 import { setUpPlayback } from './playback.js';
@@ -13,7 +14,12 @@ const playbackControl = document.querySelector('[data-playback]');
 const status = document.querySelector('[data-playback-status]');
 const chapterOne = document.querySelector('#month-one');
 const chapterTwo = document.querySelector('#month-two');
-const openingMemory = document.querySelector('.opening-memory');
+const firstKiss = document.querySelector('.first-kiss');
+
+const openingReady = Promise.allSettled([
+  document.querySelector('[data-opening-photo]').decode(),
+  setUpKissSprite(document.querySelector('[data-kiss-sprite]')),
+]);
 
 setUpOpeningControl({ start, control: playbackControl });
 
@@ -59,35 +65,67 @@ function setUpConfiguredPlayback(config) {
     },
   });
 
-  const cueTracks = new Map(config.musicCues.map(({ screen, track }) => [screen, track]));
-  const chapterCues = screens.filter(({ id }) => cueTracks.has(id)).map(({ id }) => ({
-    trackIndex: trackIndexes.get(cueTracks.get(id)) ?? -1,
-    trigger: ScrollTrigger.create({
-      trigger: screenElements.get(id),
-      start: 'top center',
-      end: 'max',
-      onUpdate: () => queueMicrotask(selectChapterSoundtrack),
-      onRefresh: () => queueMicrotask(selectChapterSoundtrack),
-    }),
-  }));
+  const completedReveals = new Map();
+  const cueScreens = screens.flatMap(({ id }) => {
+    const cues = config.musicCues.filter(({ screen, track }) => screen === id && trackIndexes.has(track));
+    if (!cues.length) return [];
+
+    return [{
+      id,
+      cues,
+      trigger: ScrollTrigger.create({
+        trigger: screenElements.get(id),
+        start: 'top center',
+        end: 'max',
+        onUpdate: () => queueMicrotask(selectChapterSoundtrack),
+        onRefresh: () => queueMicrotask(selectChapterSoundtrack),
+      }),
+    }];
+  });
 
   function selectChapterSoundtrack() {
-    const cue = chapterCues.findLast(({ trigger }) => trigger.progress > 0);
-    soundtrack.select(cue?.trackIndex ?? -1);
+    for (let index = cueScreens.length - 1; index >= 0; index -= 1) {
+      const { id, cues, trigger } = cueScreens[index];
+      if (trigger.progress <= 0) continue;
+
+      const completed = completedReveals.get(id);
+      const cue = cues.findLast(({ afterReveal }) => completed?.has(afterReveal))
+        ?? cues.findLast(({ afterReveal }) => afterReveal === undefined);
+      if (cue) {
+        soundtrack.select(trackIndexes.get(cue.track));
+        return;
+      }
+    }
+    soundtrack.select(-1);
   }
 
   selectChapterSoundtrack();
-  setUpPlayback({
+  const syncReveals = [];
+  const playback = setUpPlayback({
     start,
     control: playbackControl,
     status,
-    openingPhoto: document.querySelector('[data-opening-photo]'),
+    openingReady,
     stops,
     onStart: soundtrack.start,
+    onPause: () => syncReveals.forEach((sync) => sync()),
   });
 
-  const chat = screens.find(({ id }) => id === openingMemory.dataset.storyScreen);
-  if (chat?.reveals?.length) setUpChatReveals(openingMemory, chat.reveals);
+  for (const { id, reveals } of screens) {
+    if (!reveals?.length) continue;
+
+    const screen = screenElements.get(id);
+    const completed = new Set();
+    completedReveals.set(id, completed);
+    const sync = setUpScreenReveals(screen, reveals, {
+      canReveal: () => id !== 'first-kiss' || !playback.isApproachingStop(screen),
+      onComplete(target) {
+        completed.add(target);
+        selectChapterSoundtrack();
+      },
+    });
+    if (sync) syncReveals.push(sync);
+  }
 }
 
 void loadStoryConfig().then(setUpConfiguredPlayback);
@@ -111,7 +149,7 @@ motion.add('(prefers-reduced-motion: no-preference)', () => {
       { clipPath: 'inset(0% 0% 0% 0% round 0px)' })
     .fromTo(photo, { scale: 1.16 }, { scale: 1 }, '<');
 
-  return setUpInkBleed(openingMemory, chapterOne);
+  return setUpInkBleed(firstKiss, chapterOne, firstKiss.querySelector('.first-kiss__closing'));
 });
 
 const clip = document.querySelector('[data-memory-clip]');

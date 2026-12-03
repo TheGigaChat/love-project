@@ -2,8 +2,8 @@
   "screens": [
     { "id": "intro", "name": "Вступление" },
     {
-      "id": "first-kiss-chat",
-      "name": "Чат после первого поцелуя",
+      "id": "when-it-was",
+      "name": "Когда это было",
       "holdSeconds": 7,
       "reveals": [
         {
@@ -20,15 +20,42 @@
         }
       ]
     },
+    {
+      "id": "first-kiss",
+      "name": "Первый поцелуй",
+      "holdSeconds": 12,
+      "reveals": [
+        {
+          "target": "first-kiss-line",
+          "after": "screenSettled",
+          "delaySeconds": 0.5,
+          "durationSeconds": 0.9
+        },
+        {
+          "target": "language-of-love",
+          "after": "first-kiss-line",
+          "delaySeconds": 2.5,
+          "durationSeconds": 0.9
+        },
+        {
+          "target": "thats-better",
+          "after": "language-of-love",
+          "delaySeconds": 5,
+          "durationSeconds": 0.9
+        }
+      ]
+    },
     { "id": "lilac-opening", "name": "Начало первой главы", "holdSeconds": 0 },
     { "id": "month-two-opening", "name": "Начало второй главы" }
   ],
   "tracks": {
     "pulse": { "src": "/media/month-01/music/GRILLYAZH - Пульс.mp3" },
+    "happiness": { "src": "/media/month-01/music/Нервы - счастье (караоке) [5V03Cbm4C2w].mp3" },
     "save-me": { "src": "/media/test-data/music/Save me - Patrick Patrikios.mp3" }
   },
   "musicCues": [
-    { "screen": "lilac-opening", "track": "pulse" },
+    { "screen": "when-it-was", "track": "pulse" },
+    { "screen": "first-kiss", "track": "happiness", "afterReveal": "language-of-love" },
     { "screen": "month-two-opening", "track": "save-me" }
   ]
 }

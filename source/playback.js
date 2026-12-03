@@ -7,7 +7,7 @@ const scrollKeys = new Set([
   'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ',
 ]);
 
-export function setUpPlayback({ start, control, status, openingPhoto, stops, onStart }) {
+export function setUpPlayback({ start, control, status, openingReady, stops, onStart, onPause }) {
   const startLabel = start.querySelector('[data-label]');
   const finePointer = window.matchMedia('(pointer: fine)');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -37,6 +37,7 @@ export function setUpPlayback({ start, control, status, openingPhoto, stops, onS
     cancelAnimationFrame(frame);
     updateControls('Продолжить');
     status.textContent = message;
+    onPause();
   }
 
   function bottom() {
@@ -146,9 +147,7 @@ export function setUpPlayback({ start, control, status, openingPhoto, stops, onS
   start.addEventListener('click', toggle);
   control.addEventListener('click', toggle);
 
-  openingPhoto.decode().catch(() => {
-    // Keep the story available if the opening photo cannot load.
-  }).then(() => {
+  openingReady.then(() => {
     startLabel.textContent = 'Начать';
     start.disabled = false;
     control.disabled = false;
@@ -184,4 +183,10 @@ export function setUpPlayback({ start, control, status, openingPhoto, stops, onS
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pause();
   });
+
+  return {
+    isApproachingStop(screen) {
+      return playing && stops[stopIndex]?.screen === screen && Math.abs(window.scrollY - screenTop(screen)) >= 1;
+    },
+  };
 }

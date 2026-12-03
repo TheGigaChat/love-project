@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { startButton, playbackButton, tracks, scrollPosition, playhead, placeMonthTwo } from '../helpers.js';
+import { startButton, playbackButton, scrollPosition, playhead, placeMonthTwo } from '../helpers.js';
 
 test('late scroll updates do not pause touch playback', async ({ page }) => {
   await page.addInitScript(() => {
@@ -28,8 +28,8 @@ test('the fixed music button toggles the current chapter soundtrack', async ({ p
   await page.goto('/');
   const musicToggle = page.locator('[data-music-toggle]');
   const playback = playbackButton(page);
-  const first = tracks(page).nth(0);
-  const second = tracks(page).nth(1);
+  const first = page.locator('[data-soundtrack="pulse"]');
+  const second = page.locator('[data-soundtrack="save-me"]');
   await expect(musicToggle).toBeHidden();
   await startButton(page).tap();
   await expect(musicToggle).toHaveText('Выключить музыку');
@@ -259,8 +259,8 @@ test('scrolling back through the exact music boundary restores the first track',
   const boundary = await page.locator('#month-two').evaluate((chapter) =>
     Math.round(chapter.getBoundingClientRect().top + window.scrollY - window.innerHeight / 2),
   );
-  const first = tracks(page).nth(0);
-  const second = tracks(page).nth(1);
+  const first = page.locator('[data-soundtrack="pulse"]');
+  const second = page.locator('[data-soundtrack="save-me"]');
   const moveTo = (position) => page.evaluate(async (y) => {
     window.scrollTo(0, y);
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
