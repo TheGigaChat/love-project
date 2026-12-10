@@ -4,18 +4,18 @@
     {
       "id": "when-it-was",
       "name": "Когда это было",
-      "holdSeconds": 8,
+      "holdSeconds": 7,
       "reveals": [
         {
           "target": "question",
           "after": "screenSettled",
-          "delaySeconds": 4,
+          "delaySeconds": 3.5,
           "durationSeconds": 1
         },
         {
           "target": "date",
           "after": "question",
-          "delaySeconds": 2,
+          "delaySeconds": 1.5,
           "durationSeconds": 1
         }
       ]
