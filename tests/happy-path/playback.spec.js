@@ -59,10 +59,38 @@ test('Start, Pause and Resume work with swipes in either direction', async ({ pa
 });
 
 test('autoplay visits when-it-was before first kiss, then reveals and crossfades in order', async ({ page }) => {
-  test.setTimeout(45000);
   const response = await page.request.get('/story-config.json');
-  const config = await response.json();
-  const kissHoldMs = config.screens.find(({ id }) => id === 'first-kiss').holdSeconds * 1000;
+  const { screens } = await response.json();
+  const holds = new Map(screens.map(({ id, holdSeconds = 0 }) => [id, holdSeconds * 1000]));
+  const totalHoldMs = [...holds.values()].reduce((total, hold) => total + hold, 0);
+  test.setTimeout(totalHoldMs + 15000);
+  const kissHoldMs = holds.get('first-kiss');
+
+  const reveals = new Map(screens.map(({ id, reveals = [] }) => {
+    let endMs = 0;
+    const timings = reveals.map(({ target, delaySeconds, durationSeconds }) => {
+      const startMs = endMs + delaySeconds * 1000;
+      const durationMs = durationSeconds * 1000;
+      endMs = startMs + durationMs;
+      return [target, { startMs, durationMs, endMs }];
+    });
+    return [id, new Map(timings)];
+  }));
+
+  const assertionSlackMs = 1200;
+
+  async function expectRevealStart(locator, { startMs }, elapsed) {
+    await expect(locator).toHaveAttribute('data-reveal-state', 'running', { timeout: startMs + assertionSlackMs });
+    const observedMs = await elapsed();
+    expect(observedMs).toBeGreaterThan(startMs - 200);
+    expect(observedMs).toBeLessThan(startMs + 600);
+  }
+
+  async function expectRevealFinish(locator, { durationMs }) {
+    await expect(locator).not.toHaveAttribute('data-reveal-state', /pending|running/, {
+      timeout: durationMs + assertionSlackMs,
+    });
+  }
   await page.goto('/');
   const kiss = page.locator('[data-story-screen="first-kiss"]');
   const [first, second, last] = await kiss.locator('[data-reveal-target]').all();
@@ -79,33 +107,40 @@ test('autoplay visits when-it-was before first kiss, then reveals and crossfades
   await expect.poll(() => chat.evaluate((screen) => Math.abs(screen.getBoundingClientRect().top))).toBeLessThan(1);
   await expect(chat.locator('img')).toBeInViewport();
   await expect(pulse).toHaveJSProperty('paused', false);
-  await expect(chat.locator('[data-reveal-target="date"]')).not.toHaveAttribute('data-reveal-state', /pending|running/, { timeout: 6500 });
+  const chatDateTiming = reveals.get('when-it-was').get('date');
+  await expect(chat.locator('[data-reveal-target="date"]')).not.toHaveAttribute('data-reveal-state', /pending|running/, {
+    timeout: chatDateTiming.endMs + assertionSlackMs,
+  });
   const arrival = await page.waitForFunction(() => {
     const top = document.querySelector('.first-kiss').getBoundingClientRect().top;
     return Math.abs(top) < 1 && { y: window.scrollY, time: performance.now() };
   });
   const { y: settledAt, time: holdStarted } = await arrival.jsonValue();
   const timeInScene = () => page.evaluate((start) => performance.now() - start, holdStarted);
+  const kissReveals = reveals.get('first-kiss');
+  const firstTiming = kissReveals.get('first-kiss-line');
+  const secondTiming = kissReveals.get('language-of-love');
+  const lastTiming = kissReveals.get('thats-better');
   await expect(kiss.locator('canvas')).toBeInViewport();
   await expect(first).toHaveAttribute('data-reveal-state', 'pending');
   await expect(pulse).toHaveJSProperty('paused', false);
-  await expect(first).toHaveAttribute('data-reveal-state', 'running');
+  await expectRevealStart(first, firstTiming, timeInScene);
   await expect(first.locator('span')).toHaveCSS('filter', /first-kiss-reveal-filter/);
   await expect(second).toHaveAttribute('data-reveal-state', 'pending');
 
-  await expect(second).toHaveAttribute('data-reveal-state', 'running');
-  await expect(first).not.toHaveAttribute('data-reveal-state', /pending|running/);
+  await expectRevealStart(second, secondTiming, timeInScene);
+  await expectRevealFinish(first, firstTiming);
   await expect(last).toHaveAttribute('data-reveal-state', 'pending');
   await expect(happiness).toHaveJSProperty('paused', true);
 
-  await expect(second).not.toHaveAttribute('data-reveal-state', /pending|running/);
+  await expectRevealFinish(second, secondTiming);
   await expect(happiness).toHaveJSProperty('paused', false);
   await expect(pulse).toHaveJSProperty('paused', false);
   await expect.poll(() => playhead(happiness)).toBeGreaterThan(0.1);
 
-  await expect(last).toHaveAttribute('data-reveal-state', 'running');
+  await expectRevealStart(last, lastTiming, timeInScene);
   await expect(last).toHaveText('Так-то лучше');
-  await expect(last).not.toHaveAttribute('data-reveal-state', /pending|running/);
+  await expectRevealFinish(last, lastTiming);
   expect(await scrollPosition(page)).toBe(settledAt);
 
   await page.waitForFunction((y) => window.scrollY > y + 1, settledAt);
@@ -122,13 +157,12 @@ test('autoplay visits when-it-was before first kiss, then reveals and crossfades
   await expect(hearts.locator('img')).toBeInViewport();
   await expect(hearts.locator('img')).toHaveJSProperty('complete', true);
   await expect(caption.locator('span')).toHaveCSS('opacity', '0');
-  await expect(caption).toHaveAttribute('data-reveal-state', 'running');
-  const captionDelay = await page.evaluate((start) => performance.now() - start, heartsSettledAt);
-  expect(captionDelay).toBeGreaterThan(2800);
-  expect(captionDelay).toBeLessThan(3600);
+  const captionTiming = reveals.get('first-hearts').get('hearts-caption');
+  const timeInHeartsScene = () => page.evaluate((start) => performance.now() - start, heartsSettledAt);
+  await expectRevealStart(caption, captionTiming, timeInHeartsScene);
   await expect(caption.locator('span')).toHaveCSS('filter', /first-hearts-reveal-filter/);
   await expect(caption).toHaveText('Наши первые сердечки💘');
-  await expect(caption).not.toHaveAttribute('data-reveal-state', /pending|running/);
+  await expectRevealFinish(caption, captionTiming);
 
   const love = page.locator('[data-story-screen="first-love-you"]');
   const message = love.locator('[data-reveal-target="love-message"]');
@@ -145,21 +179,19 @@ test('autoplay visits when-it-was before first kiss, then reveals and crossfades
   await expect(date).toHaveAttribute('data-reveal-state', 'pending');
   await expect(happiness).toHaveJSProperty('paused', false);
 
-  await expect(message).toHaveAttribute('data-reveal-state', 'running');
-  const messageDelay = await timeInLoveScene();
-  expect(messageDelay).toBeGreaterThan(1800);
-  expect(messageDelay).toBeLessThan(2600);
+  const loveReveals = reveals.get('first-love-you');
+  await expectRevealStart(message, loveReveals.get('love-message'), timeInLoveScene);
   await expect(message.locator('span')).toHaveCSS('filter', /first-love-you-reveal-filter/);
   await expect(message).toHaveText('Ты первая сказала «Я тебя люблю». Это очень важно для меня.', { useInnerText: true });
   await expect(date).toHaveAttribute('data-reveal-state', 'pending');
 
-  await expect(date).toHaveAttribute('data-reveal-state', 'running');
-  const dateDelay = await timeInLoveScene();
-  expect(dateDelay).toBeGreaterThan(3800);
-  expect(dateDelay).toBeLessThan(4600);
+  const loveDateTiming = loveReveals.get('love-date');
+  await expectRevealStart(date, loveDateTiming, timeInLoveScene);
   await expect(date).toHaveText('7 сентября');
-  await expect(date).not.toHaveAttribute('data-reveal-state', /pending|running/);
-  await expect(playbackButton(page)).toHaveAccessibleName('Продолжить');
+  await expectRevealFinish(date, loveDateTiming);
+  await expect(playbackButton(page)).toHaveAccessibleName('Продолжить', {
+    timeout: holds.get('first-love-you') + assertionSlackMs,
+  });
   await expect(pulse).toHaveJSProperty('paused', true);
   await expect(happiness).toHaveJSProperty('paused', false);
   await expect(page.locator('#month-one, #month-two, [data-soundtrack="save-me"]')).toHaveCount(0);
