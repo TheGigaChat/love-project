@@ -437,11 +437,6 @@ main > [data-story-screen] {
 .love-reaction__art {
   width: min(67vw, calc(var(--reaction-usable-height) * 0.34), 17rem);
   aspect-ratio: 844 / 768;
-}
-
-.love-reaction__art > span {
-  position: absolute;
-  inset: 0;
   overflow: hidden;
 }
 
@@ -469,7 +464,6 @@ main > [data-story-screen] {
   .memory-screenshot__stroke:nth-child(3) { animation-delay: -180ms; }
   .first-love-you [data-reveal-state='running'] > span { filter: url(#first-love-you-reveal-filter); }
   .getting-closer [data-reveal-state='running'] > span { filter: url(#getting-closer-reveal-filter); }
-  .love-reaction [data-reveal-state='running'] > span { filter: url(#love-reaction-reveal-filter); }
   .first-hearts [data-reveal-state='running'] > span { filter: url(#first-hearts-reveal-filter); }
   .first-kiss [data-reveal-state='running'] > span { filter: url(#first-kiss-reveal-filter); }
   .opening-memory [data-reveal-state='running'] > span { filter: url(#opening-reveal-filter); }

@@ -93,15 +93,7 @@
     {
       "id": "love-reaction",
       "name": "Реакция Ариши",
-      "holdSeconds": 18,
-      "reveals": [
-        {
-          "target": "heart-drawing",
-          "after": "screenSettled",
-          "delaySeconds": 8,
-          "durationSeconds": 4
-        }
-      ]
+      "holdSeconds": 18
     }
   ],
   "tracks": {

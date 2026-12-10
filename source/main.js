@@ -116,7 +116,7 @@ function setUpConfiguredPlayback(config) {
     if (!reveals?.length) continue;
 
     const screen = screenElements.get(id);
-    const waitForStop = ['first-kiss', 'first-hearts', 'first-love-you', 'getting-closer', 'love-reaction'].includes(id);
+    const waitForStop = ['first-kiss', 'first-hearts', 'first-love-you', 'getting-closer'].includes(id);
     const completed = new Set();
     completedReveals.set(id, completed);
     const sync = setUpScreenReveals(screen, reveals, {

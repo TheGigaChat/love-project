@@ -213,25 +213,17 @@ test('autoplay visits when-it-was before first kiss, then reveals and crossfades
   await expectRevealFinish(closerCaption, closerTiming);
 
   const reaction = page.locator('[data-story-screen="love-reaction"]');
-  const drawing = reaction.locator('[data-reveal-target="heart-drawing"]');
-  const reactionArrival = await page.waitForFunction(() => {
-    const top = document.querySelector('.love-reaction').getBoundingClientRect().top;
-    return Math.abs(top) < 1 && performance.now();
-  });
-  const reactionSettledAt = await reactionArrival.jsonValue();
-  const timeInReaction = () => page.evaluate((start) => performance.now() - start, reactionSettledAt);
+  const drawing = reaction.locator('.love-reaction__art img');
+  await page.waitForFunction(() => Math.abs(document.querySelector('.love-reaction').getBoundingClientRect().top) < 1);
+  await expect(drawing).toBeInViewport();
+  await expect.poll(() => drawing.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+  await expect(reaction.locator('[data-reveal-target]')).toHaveCount(0);
   const clip = reaction.locator('video');
   await expect(clip).toHaveJSProperty('muted', true);
   await expect(clip).toHaveJSProperty('paused', false);
   const reactionVideo = await clip.elementHandle();
   await page.waitForFunction(video => video.currentTime > video.duration - 0.6, reactionVideo);
   await page.waitForFunction(video => !video.paused && video.currentTime < 1, reactionVideo);
-  await expect(drawing).toHaveAttribute('data-reveal-state', 'pending');
-  const drawingTiming = reveals.get('love-reaction').get('heart-drawing');
-  await expectRevealStart(drawing, drawingTiming, timeInReaction);
-  await expect(drawing.locator('span')).toHaveCSS('filter', /love-reaction-reveal-filter/);
-  await expectRevealFinish(drawing, drawingTiming);
-  await expect(drawing.locator('img')).toBeInViewport();
   await expect(playbackButton(page)).toHaveAccessibleName('Продолжить', {
     timeout: holds.get('love-reaction') + assertionSlackMs,
   });
