@@ -29,19 +29,19 @@
           "target": "first-kiss-line",
           "after": "screenSettled",
           "delaySeconds": 0.5,
-          "durationSeconds": 0.9
+          "durationSeconds": 1
         },
         {
           "target": "language-of-love",
           "after": "first-kiss-line",
           "delaySeconds": 2.5,
-          "durationSeconds": 0.9
+          "durationSeconds": 1
         },
         {
           "target": "thats-better",
           "after": "language-of-love",
           "delaySeconds": 5,
-          "durationSeconds": 0.9
+          "durationSeconds": 1
         }
       ]
     },
@@ -54,7 +54,7 @@
           "target": "hearts-caption",
           "after": "screenSettled",
           "delaySeconds": 5,
-          "durationSeconds": 0.9
+          "durationSeconds": 1
         }
       ]
     },
@@ -67,13 +67,26 @@
           "target": "love-message",
           "after": "screenSettled",
           "delaySeconds": 4,
-          "durationSeconds": 0.9
+          "durationSeconds": 1
         },
         {
           "target": "love-date",
           "after": "love-message",
           "delaySeconds": 2,
-          "durationSeconds": 0.9
+          "durationSeconds": 1
+        }
+      ]
+    },
+    {
+      "id": "getting-closer",
+      "name": "Мы очень быстро стали сближаться",
+      "holdSeconds": 8,
+      "reveals": [
+        {
+          "target": "closer-caption",
+          "after": "screenSettled",
+          "delaySeconds": 3.5,
+          "durationSeconds": 1
         }
       ]
     }

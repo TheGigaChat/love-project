@@ -189,8 +189,28 @@ test('autoplay visits when-it-was before first kiss, then reveals and crossfades
   await expectRevealStart(date, loveDateTiming, timeInLoveScene);
   await expect(date).toHaveText('7 сентября');
   await expectRevealFinish(date, loveDateTiming);
+
+  const closer = page.locator('[data-story-screen="getting-closer"]');
+  const closerCaption = closer.locator('figcaption');
+  const closerArrival = await page.waitForFunction(() => {
+    const top = document.querySelector('.getting-closer').getBoundingClientRect().top;
+    return Math.abs(top) < 1 && performance.now();
+  });
+  const closerSettledAt = await closerArrival.jsonValue();
+  for (const screenshot of await closer.locator('img').all()) {
+    await expect(screenshot).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => screenshot.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
+  }
+  await expect(closer.locator('svg:has(.memory-screenshot__stroke)')).toHaveCount(4);
+  await expect(closerCaption).toHaveAttribute('data-reveal-state', 'pending');
+  const closerTiming = reveals.get('getting-closer').get('closer-caption');
+  const timeInCloserScene = () => page.evaluate((start) => performance.now() - start, closerSettledAt);
+  await expectRevealStart(closerCaption, closerTiming, timeInCloserScene);
+  await expect(closerCaption.locator('span')).toHaveCSS('filter', /getting-closer-reveal-filter/);
+  await expect(closerCaption).toHaveText('Мы очень быстро стали сближаться', { useInnerText: true });
+  await expectRevealFinish(closerCaption, closerTiming);
   await expect(playbackButton(page)).toHaveAccessibleName('Продолжить', {
-    timeout: holds.get('first-love-you') + assertionSlackMs,
+    timeout: holds.get('getting-closer') + assertionSlackMs,
   });
   await expect(pulse).toHaveJSProperty('paused', true);
   await expect(happiness).toHaveJSProperty('paused', false);
