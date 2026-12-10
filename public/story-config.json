@@ -1,0 +1,89 @@
+{
+  "screens": [
+    { "id": "intro", "name": "Вступление" },
+    {
+      "id": "when-it-was",
+      "name": "Когда это было",
+      "holdSeconds": 7,
+      "reveals": [
+        {
+          "target": "question",
+          "after": "screenSettled",
+          "delaySeconds": 3.5,
+          "durationSeconds": 1
+        },
+        {
+          "target": "date",
+          "after": "question",
+          "delaySeconds": 1.5,
+          "durationSeconds": 1
+        }
+      ]
+    },
+    {
+      "id": "first-kiss",
+      "name": "Первый поцелуй",
+      "holdSeconds": 12,
+      "reveals": [
+        {
+          "target": "first-kiss-line",
+          "after": "screenSettled",
+          "delaySeconds": 0.5,
+          "durationSeconds": 0.9
+        },
+        {
+          "target": "language-of-love",
+          "after": "first-kiss-line",
+          "delaySeconds": 2.5,
+          "durationSeconds": 0.9
+        },
+        {
+          "target": "thats-better",
+          "after": "language-of-love",
+          "delaySeconds": 5,
+          "durationSeconds": 0.9
+        }
+      ]
+    },
+    {
+      "id": "first-hearts",
+      "name": "Наши первые сердечки",
+      "holdSeconds": 8,
+      "reveals": [
+        {
+          "target": "hearts-caption",
+          "after": "screenSettled",
+          "delaySeconds": 5,
+          "durationSeconds": 0.9
+        }
+      ]
+    },
+    {
+      "id": "first-love-you",
+      "name": "Первое «Я тебя люблю»",
+      "holdSeconds": 8,
+      "reveals": [
+        {
+          "target": "love-message",
+          "after": "screenSettled",
+          "delaySeconds": 4,
+          "durationSeconds": 0.9
+        },
+        {
+          "target": "love-date",
+          "after": "love-message",
+          "delaySeconds": 2,
+          "durationSeconds": 0.9
+        }
+      ]
+    }
+  ],
+  "tracks": {
+    "pulse": { "src": "/media/month-01/music/GRILLYAZH - Пульс.mp3" },
+    "happiness": { "src": "/media/month-01/music/Нервы - счастье (караоке) [5V03Cbm4C2w].mp3" }
+  },
+  "musicCues": [
+    { "screen": "when-it-was", "track": "pulse" },
+    { "screen": "first-kiss", "track": "happiness", "afterReveal": "language-of-love" }
+  ]
+}

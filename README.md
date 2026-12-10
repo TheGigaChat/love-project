@@ -16,6 +16,16 @@ Run `npm ci` on first setup and after the lockfile changes. For everyday develop
 
 Edit the story copy in `index.html`, the styles and playback code in `source/`, and the site media in `public/media/`. Use Russian for visitor-facing text.
 
+## Tune playback and music
+
+Edit `public/story-config.json` and reload the page. Each entry in `screens` has a readable name and a stable ID that matches its `data-story-screen` in `index.html`. Keep the list in story order.
+
+- Set `holdSeconds` to hold on a screen before advancing. Omit it for a screen that is part of free scrolling.
+- Adjust `delaySeconds` and `durationSeconds` in the chat's `reveals`. The question starts after `screenSettled` and the date's delay starts when the question finishes.
+- Put songs in `tracks` and choose their entry screens in `musicCues`. Use `null` as the track for a cue that returns to silence.
+
+Vite includes the JSON as a separate `story-config.json` beside the built page. Replace that deployed file wherever the site is hosted to tune the timing and music without rebuilding the app.
+
 ## Test on your iPhone
 
 Start the development server with network access:

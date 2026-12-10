@@ -19,7 +19,7 @@ function fadeTo(track, level, time, duration) {
   return end;
 }
 
-export function setUpSoundtrack({ start, control, elements, onUnavailable }) {
+export function setUpSoundtrack({ control, elements, onUnavailable }) {
   let context;
   let tracks;
   let ready = false;
@@ -91,13 +91,15 @@ export function setUpSoundtrack({ start, control, elements, onUnavailable }) {
   }
 
   function startSoundtrack() {
+    if (!elements.length) return;
+
     const request = ++revision;
 
     try {
       context = new AudioContext();
       const resume = context.resume();
 
-      // The Start tap authorizes the media elements before scroll-driven playback.
+      // The first Play tap authorizes the media elements before scroll-driven playback.
       tracks = elements.map((element, index) => {
         const channel = context.createGain();
         channel.gain.value = 0;
@@ -169,10 +171,10 @@ export function setUpSoundtrack({ start, control, elements, onUnavailable }) {
     }
   }
 
-  start.addEventListener('click', startSoundtrack, { once: true });
   control.addEventListener('click', toggleSoundtrack);
 
   return {
+    start: startSoundtrack,
     select(index) {
       if (index === selected) return;
       selected = index;
