@@ -4,18 +4,18 @@
     {
       "id": "when-it-was",
       "name": "Когда это было",
-      "holdSeconds": 7,
+      "holdSeconds": 8,
       "reveals": [
         {
           "target": "question",
           "after": "screenSettled",
-          "delaySeconds": 0.5,
+          "delaySeconds": 4,
           "durationSeconds": 1
         },
         {
           "target": "date",
           "after": "question",
-          "delaySeconds": 3,
+          "delaySeconds": 2,
           "durationSeconds": 1
         }
       ]
@@ -48,12 +48,31 @@
     {
       "id": "first-hearts",
       "name": "Наши первые сердечки",
-      "holdSeconds": 5,
+      "holdSeconds": 8,
       "reveals": [
         {
           "target": "hearts-caption",
           "after": "screenSettled",
-          "delaySeconds": 3,
+          "delaySeconds": 5,
+          "durationSeconds": 0.9
+        }
+      ]
+    },
+    {
+      "id": "first-love-you",
+      "name": "Первое «Я тебя люблю»",
+      "holdSeconds": 8,
+      "reveals": [
+        {
+          "target": "love-message",
+          "after": "screenSettled",
+          "delaySeconds": 4,
+          "durationSeconds": 0.9
+        },
+        {
+          "target": "love-date",
+          "after": "love-message",
+          "delaySeconds": 2,
           "durationSeconds": 0.9
         }
       ]

@@ -112,7 +112,7 @@ function setUpConfiguredPlayback(config) {
     if (!reveals?.length) continue;
 
     const screen = screenElements.get(id);
-    const waitForStop = id === 'first-kiss' || id === 'first-hearts';
+    const waitForStop = ['first-kiss', 'first-hearts', 'first-love-you'].includes(id);
     const completed = new Set();
     completedReveals.set(id, completed);
     const sync = setUpScreenReveals(screen, reveals, {
@@ -136,7 +136,7 @@ const motion = gsap.matchMedia();
 
 if (firstKiss && inkDestination) {
   const foreground = firstKiss.querySelector('.first-kiss__closing');
-  const opening = inkDestination.querySelector('.first-hearts__ink, .chapter-one__opening') ?? inkDestination;
+  const opening = inkDestination.querySelector('.memory-screenshot__ink, .chapter-one__opening') ?? inkDestination;
 
   motion.add('(prefers-reduced-motion: no-preference)', () =>
     setUpInkBleed(firstKiss, inkDestination, foreground, opening));

@@ -59,7 +59,7 @@ test('Start, Pause and Resume work with swipes in either direction', async ({ pa
 });
 
 test('autoplay visits when-it-was before first kiss, then reveals and crossfades in order', async ({ page }) => {
-  test.setTimeout(40000);
+  test.setTimeout(45000);
   const response = await page.request.get('/story-config.json');
   const config = await response.json();
   const kissHoldMs = config.screens.find(({ id }) => id === 'first-kiss').holdSeconds * 1000;
@@ -129,6 +129,36 @@ test('autoplay visits when-it-was before first kiss, then reveals and crossfades
   await expect(caption.locator('span')).toHaveCSS('filter', /first-hearts-reveal-filter/);
   await expect(caption).toHaveText('Наши первые сердечки💘');
   await expect(caption).not.toHaveAttribute('data-reveal-state', /pending|running/);
+
+  const love = page.locator('[data-story-screen="first-love-you"]');
+  const message = love.locator('[data-reveal-target="love-message"]');
+  const date = love.locator('[data-reveal-target="love-date"]');
+  const loveArrival = await page.waitForFunction(() => {
+    const top = document.querySelector('.first-love-you').getBoundingClientRect().top;
+    return Math.abs(top) < 1 && performance.now();
+  });
+  const loveSettledAt = await loveArrival.jsonValue();
+  const timeInLoveScene = () => page.evaluate((start) => performance.now() - start, loveSettledAt);
+  await expect(love.locator('img')).toBeInViewport();
+  await expect.poll(() => love.locator('img').evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
+  await expect(message).toHaveAttribute('data-reveal-state', 'pending');
+  await expect(date).toHaveAttribute('data-reveal-state', 'pending');
+  await expect(happiness).toHaveJSProperty('paused', false);
+
+  await expect(message).toHaveAttribute('data-reveal-state', 'running');
+  const messageDelay = await timeInLoveScene();
+  expect(messageDelay).toBeGreaterThan(1800);
+  expect(messageDelay).toBeLessThan(2600);
+  await expect(message.locator('span')).toHaveCSS('filter', /first-love-you-reveal-filter/);
+  await expect(message).toHaveText('Ты первая сказала «Я тебя люблю». Это очень важно для меня.', { useInnerText: true });
+  await expect(date).toHaveAttribute('data-reveal-state', 'pending');
+
+  await expect(date).toHaveAttribute('data-reveal-state', 'running');
+  const dateDelay = await timeInLoveScene();
+  expect(dateDelay).toBeGreaterThan(3800);
+  expect(dateDelay).toBeLessThan(4600);
+  await expect(date).toHaveText('7 сентября');
+  await expect(date).not.toHaveAttribute('data-reveal-state', /pending|running/);
   await expect(playbackButton(page)).toHaveAccessibleName('Продолжить');
   await expect(pulse).toHaveJSProperty('paused', true);
   await expect(happiness).toHaveJSProperty('paused', false);

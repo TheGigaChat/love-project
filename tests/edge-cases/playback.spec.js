@@ -246,7 +246,7 @@ test('Ink Bleed moves at the first-hearts boundary while scroll stays fixed', as
       destination: Array.from(gl.getUniform(program, gl.getUniformLocation(program, 'uChapter')),
         (channel) => Math.round(channel * 255)),
       aboveCaption: surface.getBoundingClientRect().top >= document.querySelector('.first-kiss__closing').getBoundingClientRect().bottom,
-      aboveFrame: surface.getBoundingClientRect().bottom <= document.querySelector('.first-hearts__ink').getBoundingClientRect().top,
+      aboveFrame: surface.getBoundingClientRect().bottom <= document.querySelector('.memory-screenshot__ink').getBoundingClientRect().top,
     };
   });
   expect(initial.destination).toEqual([53, 35, 65]);

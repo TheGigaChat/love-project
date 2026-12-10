@@ -222,7 +222,7 @@ h1, h2, h3, p, figure { margin: 0; }
   text-align: center;
 }
 
-.first-hearts {
+.memory-screenshot {
   position: relative;
   min-height: 100svh;
   padding: max(8.2svh, env(safe-area-inset-top)) 1rem max(2rem, env(safe-area-inset-bottom));
@@ -231,19 +231,19 @@ h1, h2, h3, p, figure { margin: 0; }
   text-align: center;
 }
 
-.first-hearts__picture {
+.memory-screenshot__picture {
   position: relative;
   width: min(66.5vw, 32.5svh, 23rem);
   margin-inline: auto;
   color: #efb4ac;
 }
 
-.first-hearts__picture img {
+.memory-screenshot__picture img {
   height: auto;
 }
 
-.first-hearts__ink,
-.first-hearts__doodle {
+.memory-screenshot__ink,
+.memory-screenshot__doodle {
   position: absolute;
   pointer-events: none;
   fill: none;
@@ -252,7 +252,7 @@ h1, h2, h3, p, figure { margin: 0; }
   stroke-linejoin: round;
 }
 
-.first-hearts__ink {
+.memory-screenshot__ink {
   inset: -7% -10%;
   width: 120%;
   height: 114%;
@@ -260,17 +260,17 @@ h1, h2, h3, p, figure { margin: 0; }
   opacity: 0.85;
 }
 
-.first-hearts__ink path { vector-effect: non-scaling-stroke; }
+.memory-screenshot__ink path { vector-effect: non-scaling-stroke; }
 
-.first-hearts__brush-detail {
+.memory-screenshot__brush-detail {
   stroke-width: 2.45;
   opacity: 0.55;
 }
 
-.first-hearts__stroke { opacity: 0; }
-.first-hearts__stroke:first-child { opacity: 1; }
+.memory-screenshot__stroke { opacity: 0; }
+.memory-screenshot__stroke:first-child { opacity: 1; }
 
-.first-hearts__doodle {
+.memory-screenshot__doodle {
   inset-inline-end: -12%;
   inset-block-end: 8%;
   width: min(9%, 1.65rem);
@@ -278,13 +278,41 @@ h1, h2, h3, p, figure { margin: 0; }
   transform: rotate(12deg);
 }
 
-.first-hearts figcaption {
+.first-hearts figcaption,
+.first-love-you__caption {
   margin-block-start: 6.5svh;
   font: 850 clamp(1.05rem, 5.2vw, 1.5rem)/1.16 var(--sans);
   letter-spacing: -0.025em;
 }
 
-@keyframes first-hearts-ink {
+.first-love-you .memory-screenshot__picture {
+  width: min(82vw, 46svh, 26rem);
+}
+
+.first-love-you .memory-screenshot__ink {
+  inset: -6%;
+  width: 112%;
+  height: 112%;
+}
+
+.first-love-you .memory-screenshot__doodle {
+  inset-inline: -10% auto;
+  inset-block-end: 14%;
+  width: min(8%, 1.55rem);
+  transform: rotate(-17deg);
+}
+
+.first-love-you__caption {
+  width: min(82vw, 26rem);
+  margin: 4.5svh auto 0;
+}
+
+.first-love-you__date {
+  margin-block-end: 6svh;
+  text-align: right;
+}
+
+@keyframes memory-screenshot-ink {
   0% { opacity: 1; }
   33.333%, 100% { opacity: 0; }
 }
@@ -294,9 +322,10 @@ h1, h2, h3, p, figure { margin: 0; }
 [data-reveal-state='pending'] > span { opacity: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .first-hearts__stroke { animation: first-hearts-ink 540ms steps(1, end) infinite; }
-  .first-hearts__stroke:nth-child(2) { animation-delay: -360ms; }
-  .first-hearts__stroke:nth-child(3) { animation-delay: -180ms; }
+  .memory-screenshot__stroke { animation: memory-screenshot-ink 540ms steps(1, end) infinite; }
+  .memory-screenshot__stroke:nth-child(2) { animation-delay: -360ms; }
+  .memory-screenshot__stroke:nth-child(3) { animation-delay: -180ms; }
+  .first-love-you [data-reveal-state='running'] > span { filter: url(#first-love-you-reveal-filter); }
   .first-hearts [data-reveal-state='running'] > span { filter: url(#first-hearts-reveal-filter); }
   .first-kiss [data-reveal-state='running'] > span { filter: url(#first-kiss-reveal-filter); }
   .opening-memory [data-reveal-state='running'] > span { filter: url(#opening-reveal-filter); }
