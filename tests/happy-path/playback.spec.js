@@ -201,7 +201,9 @@ test('autoplay visits when-it-was before first kiss, then reveals and crossfades
     await expect(screenshot).toBeInViewport({ ratio: 1 });
     await expect.poll(() => screenshot.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
   }
-  await expect(closer.locator('svg:has(.memory-screenshot__stroke)')).toHaveCount(4);
+  await expect(closer.locator('.getting-closer__drawing')).toHaveCount(4);
+  await expect(closer.locator('.getting-closer__frame')).toHaveCount(2);
+  await expect(closer.locator('.getting-closer__frame .memory-screenshot__stroke')).toHaveCount(6);
   await expect(closerCaption).toHaveAttribute('data-reveal-state', 'pending');
   const closerTiming = reveals.get('getting-closer').get('closer-caption');
   const timeInCloserScene = () => page.evaluate((start) => performance.now() - start, closerSettledAt);

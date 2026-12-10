@@ -349,6 +349,13 @@ main > [data-story-screen] {
   margin-block-start: clamp(1.25rem, 5.5svh, 2.75rem);
 }
 
+.getting-closer__frame {
+  inset: -7px;
+  width: calc(100% + 14px);
+  height: calc(100% + 14px);
+  color: #efb4ac;
+}
+
 .getting-closer__drawing {
   position: absolute;
   height: auto;
@@ -367,12 +374,12 @@ main > [data-story-screen] {
 }
 
 .getting-closer__bow {
-  inset: 5% -5% auto auto;
-  width: 25%;
+  inset: calc(5% - 20px) 1% auto auto;
+  width: 27.5%;
 }
 
 @media (max-width: 350px) {
-  .getting-closer__bow { inset-block-start: 15%; }
+  .getting-closer__bow { inset-block-start: calc(15% - 20px); }
 }
 
 .getting-closer__heart {
@@ -381,9 +388,9 @@ main > [data-story-screen] {
 }
 
 .getting-closer__flower {
-  inset: 1% 2.5% auto auto;
+  inset: 31% 15% auto auto;
   width: 11%;
-  transform: rotate(12deg);
+  transform: translate(50%, -50%) rotate(12deg);
 }
 
 @keyframes memory-screenshot-ink {
