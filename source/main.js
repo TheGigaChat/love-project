@@ -116,7 +116,7 @@ function setUpConfiguredPlayback(config) {
     if (!reveals?.length) continue;
 
     const screen = screenElements.get(id);
-    const waitForStop = ['first-kiss', 'first-hearts', 'first-love-you', 'getting-closer'].includes(id);
+    const waitForStop = ['first-kiss', 'first-hearts', 'first-love-you', 'getting-closer', 'love-reaction'].includes(id);
     const completed = new Set();
     completedReveals.set(id, completed);
     const sync = setUpScreenReveals(screen, reveals, {
@@ -167,13 +167,15 @@ if (chapterOne && chapterTwo) {
       .fromTo(photo, { scale: 1.16 }, { scale: 1 }, '<');
   });
 
-  const clip = document.querySelector('[data-memory-clip]');
+}
+
+for (const clip of document.querySelectorAll('[data-memory-clip]')) {
   let clipInView = false;
 
   function loadClip() {
     if (clip.hasAttribute('src')) return;
 
-    clip.poster = clip.dataset.poster;
+    if (clip.dataset.poster) clip.poster = clip.dataset.poster;
     clip.preload = 'metadata';
     clip.src = clip.dataset.src;
   }
@@ -185,6 +187,7 @@ if (chapterOne && chapterTwo) {
     }
 
     loadClip();
+    if (clip.ended) clip.currentTime = 0;
     clip.play().catch(() => {
       // When autoplay is denied, the poster remains visible.
     });
@@ -202,6 +205,9 @@ if (chapterOne && chapterTwo) {
     updateClip();
   }, { threshold: 0.01 });
 
+  if (clip.hasAttribute('data-repeat-while-visible')) {
+    clip.addEventListener('ended', updateClip);
+  }
   preloadObserver.observe(clip);
   visibilityObserver.observe(clip);
   document.addEventListener('visibilitychange', updateClip);

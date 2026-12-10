@@ -393,6 +393,67 @@ main > [data-story-screen] {
   transform: translate(50%, -50%) rotate(12deg);
 }
 
+.love-reaction > .story-screen__content {
+  --reaction-usable-height: calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: center;
+  align-content: space-between;
+  gap: clamp(1rem, 2.8svh, 2rem);
+  padding: max(5svh, calc(4.5rem + env(safe-area-inset-top))) 0 max(1.25rem, env(safe-area-inset-bottom));
+}
+
+.love-reaction__chat,
+.love-reaction__circle,
+.love-reaction__art { position: relative; }
+
+.love-reaction__chat { width: min(93vw, 56svh, 29rem); }
+.love-reaction__chat img { height: auto; }
+
+.love-reaction__chat-ink {
+  inset: -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 12px);
+  color: #efb4ac;
+}
+
+.love-reaction__circle { width: min(51vw, calc(var(--reaction-usable-height) * 0.27), 14rem); }
+
+.love-reaction__circle video {
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  clip-path: circle(49%);
+  background: #241b24;
+  object-fit: cover;
+}
+
+.love-reaction__circle-ink {
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  color: #efb4ac;
+}
+
+.love-reaction__art {
+  width: min(67vw, calc(var(--reaction-usable-height) * 0.34), 17rem);
+  aspect-ratio: 844 / 768;
+}
+
+.love-reaction__art > span {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Trim the transparent margins in the original drawing. */
+.love-reaction__art img {
+  position: absolute;
+  top: calc(-100% * 301 / 768);
+  left: calc(-100% * 91 / 844);
+  width: calc(100% * 960 / 844);
+  height: auto;
+}
+
 @keyframes memory-screenshot-ink {
   0% { opacity: 1; }
   33.333%, 100% { opacity: 0; }
@@ -408,6 +469,7 @@ main > [data-story-screen] {
   .memory-screenshot__stroke:nth-child(3) { animation-delay: -180ms; }
   .first-love-you [data-reveal-state='running'] > span { filter: url(#first-love-you-reveal-filter); }
   .getting-closer [data-reveal-state='running'] > span { filter: url(#getting-closer-reveal-filter); }
+  .love-reaction [data-reveal-state='running'] > span { filter: url(#love-reaction-reveal-filter); }
   .first-hearts [data-reveal-state='running'] > span { filter: url(#first-hearts-reveal-filter); }
   .first-kiss [data-reveal-state='running'] > span { filter: url(#first-kiss-reveal-filter); }
   .opening-memory [data-reveal-state='running'] > span { filter: url(#opening-reveal-filter); }
