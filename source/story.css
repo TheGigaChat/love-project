@@ -418,7 +418,8 @@ main > [data-story-screen] {
 
 .love-reaction__circle { width: min(51vw, calc(var(--reaction-usable-height) * 0.27), 14rem); }
 
-.love-reaction__circle video {
+.love-reaction__circle video,
+.happiness-memory__cat video {
   height: auto;
   aspect-ratio: 1;
   border-radius: 50%;
@@ -449,6 +450,88 @@ main > [data-story-screen] {
   height: auto;
 }
 
+.happiness-memory > .story-screen__content {
+  display: grid;
+  justify-items: center;
+  align-content: space-between;
+  gap: clamp(1rem, 2.8svh, 2rem);
+  padding: max(4.5svh, calc(1.05rem + env(safe-area-inset-top))) 3vw max(1.25rem, env(safe-area-inset-bottom));
+}
+
+.happiness-memory__cat {
+  position: relative;
+  width: min(calc(100vw - 5rem), 48svh, 21rem);
+  aspect-ratio: 360 / 236;
+}
+
+.happiness-memory__cat video {
+  position: absolute;
+  inset: auto auto 0 21.5%;
+  width: 57%;
+}
+
+.happiness-memory__ink {
+  fill: none;
+  stroke: #e0a9dc;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.happiness-memory__ink path { vector-effect: non-scaling-stroke; }
+
+.happiness-memory__cat-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.happiness-memory__row {
+  display: grid;
+  align-items: center;
+  gap: clamp(0.45rem, 2vw, 1rem);
+  width: min(100%, 29rem);
+}
+
+.happiness-memory__row--couch { grid-template-columns: 45% minmax(0, 1fr); }
+.happiness-memory__row--mirror { grid-template-columns: minmax(0, 1fr) 55%; }
+
+.happiness-memory__row img {
+  height: auto;
+  object-fit: cover;
+}
+
+.happiness-memory__row--couch img {
+  aspect-ratio: 0.94;
+  object-position: 46% center;
+}
+
+.happiness-memory__row--mirror img {
+  grid-column: 2;
+  grid-row: 1;
+  aspect-ratio: 1.1;
+}
+
+.happiness-memory__row--mirror .happiness-memory__words {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.happiness-memory__words {
+  display: grid;
+  justify-items: center;
+  gap: clamp(0.5rem, 1.9svh, 0.9rem);
+}
+
+.happiness-memory__words p {
+  font: 850 clamp(0.95rem, 5vw, 1.5rem)/1.16 var(--sans);
+  letter-spacing: -0.025em;
+}
+
+.happiness-memory__accent { width: clamp(1rem, 5vw, 1.65rem); }
+
 @keyframes memory-screenshot-ink {
   0% { opacity: 1; }
   33.333%, 100% { opacity: 0; }
@@ -464,6 +547,7 @@ main > [data-story-screen] {
   .memory-screenshot__stroke:nth-child(3) { animation-delay: -180ms; }
   .first-love-you [data-reveal-state='running'] > span { filter: url(#first-love-you-reveal-filter); }
   .getting-closer [data-reveal-state='running'] > span { filter: url(#getting-closer-reveal-filter); }
+  .happiness-memory [data-reveal-state='running'] > span { filter: url(#happiness-memory-reveal-filter); }
   .first-hearts [data-reveal-state='running'] > span { filter: url(#first-hearts-reveal-filter); }
   .first-kiss [data-reveal-state='running'] > span { filter: url(#first-kiss-reveal-filter); }
   .opening-memory [data-reveal-state='running'] > span { filter: url(#opening-reveal-filter); }

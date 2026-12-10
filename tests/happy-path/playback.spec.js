@@ -224,8 +224,33 @@ test('autoplay visits when-it-was before first kiss, then reveals and crossfades
   const reactionVideo = await clip.elementHandle();
   await page.waitForFunction(video => video.currentTime > video.duration - 0.6, reactionVideo);
   await page.waitForFunction(video => !video.paused && video.currentTime < 1, reactionVideo);
+
+  const happinessMemory = page.locator('[data-story-screen="happiness-memory"]');
+  const happinessArrival = await page.waitForFunction(() => {
+    const top = document.querySelector('.happiness-memory').getBoundingClientRect().top;
+    return Math.abs(top) < 1 && performance.now();
+  });
+  const happinessSettledAt = await happinessArrival.jsonValue();
+  const timeInHappiness = () => page.evaluate((start) => performance.now() - start, happinessSettledAt);
+  for (const photo of await happinessMemory.locator('img').all()) {
+    await expect(photo).toBeInViewport();
+    await expect.poll(() => photo.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+  }
+  await expect(happinessMemory.locator('video')).toHaveJSProperty('paused', false);
+  const firstLine = happinessMemory.locator('[data-reveal-target="my-happiness"]');
+  const secondLine = happinessMemory.locator('[data-reveal-target="together-caption"]');
+  const happinessReveals = reveals.get('happiness-memory');
+  await expect(firstLine).toHaveAttribute('data-reveal-state', 'pending');
+  await expectRevealStart(firstLine, happinessReveals.get('my-happiness'), timeInHappiness);
+  await expect(firstLine.locator('span')).toHaveCSS('filter', /happiness-memory-reveal-filter/);
+  await expect(firstLine).toHaveText('Счастье моё');
+  await expect(secondLine).toHaveAttribute('data-reveal-state', 'pending');
+  const togetherTiming = happinessReveals.get('together-caption');
+  await expectRevealStart(secondLine, togetherTiming, timeInHappiness);
+  await expect(secondLine).toHaveText('Быть с тобой вдвоём', { useInnerText: true });
+  await expectRevealFinish(secondLine, togetherTiming);
   await expect(playbackButton(page)).toHaveAccessibleName('Продолжить', {
-    timeout: holds.get('love-reaction') + assertionSlackMs,
+    timeout: holds.get('happiness-memory') + assertionSlackMs,
   });
   await expect(pulse).toHaveJSProperty('paused', true);
   await expect(happiness).toHaveJSProperty('paused', false);

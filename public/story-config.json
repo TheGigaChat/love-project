@@ -94,6 +94,25 @@
       "id": "love-reaction",
       "name": "Реакция Ариши",
       "holdSeconds": 18
+    },
+    {
+      "id": "happiness-memory",
+      "name": "Счастье моё",
+      "holdSeconds": 8,
+      "reveals": [
+        {
+          "target": "my-happiness",
+          "after": "screenSettled",
+          "delaySeconds": 2,
+          "durationSeconds": 1
+        },
+        {
+          "target": "together-caption",
+          "after": "my-happiness",
+          "delaySeconds": 2,
+          "durationSeconds": 1
+        }
+      ]
     }
   ],
   "tracks": {
