@@ -6,6 +6,7 @@ import { setUpInkBleed } from './ink-bleed.js';
 import { setUpOpeningControl } from './opening-control.js';
 import { setUpPlayback } from './playback.js';
 import { setUpSoundtrack } from './soundtrack.js';
+import { setUpStoryViewport } from './story-viewport.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -97,15 +98,18 @@ function setUpConfiguredPlayback(config) {
   }
 
   selectChapterSoundtrack();
-  const syncReveals = [];
+  const revealTimers = [];
+  const syncReveals = () => revealTimers.forEach((sync) => sync());
   const playback = setUpPlayback({
     start,
     control: playbackControl,
     status,
     openingReady,
     stops,
+    screenStop: setUpStoryViewport([...screenElements.values()]),
     onStart: soundtrack.start,
-    onPause: () => syncReveals.forEach((sync) => sync()),
+    onArrive: syncReveals,
+    onPause: syncReveals,
   });
 
   for (const { id, reveals } of screens) {
@@ -122,7 +126,7 @@ function setUpConfiguredPlayback(config) {
         selectChapterSoundtrack();
       },
     });
-    if (sync) syncReveals.push(sync);
+    if (sync) revealTimers.push(sync);
   }
 }
 

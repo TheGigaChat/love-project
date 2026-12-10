@@ -1,4 +1,5 @@
 import { gsap } from 'gsap';
+import { storyViewport } from './story-viewport.js';
 
 export function setUpScreenReveals(screen, reveals, { canReveal, onComplete }) {
   const targets = new Map([...screen.querySelectorAll('[data-reveal-target]')]
@@ -15,6 +16,7 @@ export function setUpScreenReveals(screen, reveals, { canReveal, onComplete }) {
   }
   if (!steps.length) return;
 
+  const content = screen.querySelector('.story-screen__content') ?? screen;
   const blur = screen.querySelector('feGaussianBlur');
   const initialBlur = blur.getAttribute('stdDeviation');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -23,11 +25,11 @@ export function setUpScreenReveals(screen, reveals, { canReveal, onComplete }) {
   let running = false;
 
   function isInView() {
-    const viewportHeight = document.documentElement.clientHeight;
-    const { top, bottom, height } = screen.getBoundingClientRect();
-    const visibleHeight = Math.min(bottom, viewportHeight) - Math.max(top, 0);
+    const viewport = storyViewport();
+    const { top, bottom, height } = content.getBoundingClientRect();
+    const visibleHeight = Math.min(bottom, viewport.top + viewport.height) - Math.max(top, viewport.top);
     // Leave room for mobile browser chrome and rounding when scrolling manually.
-    return !document.hidden && canReveal() && visibleHeight >= 0.96 * Math.min(height, viewportHeight);
+    return !document.hidden && canReveal() && visibleHeight >= 0.96 * Math.min(height, viewport.height);
   }
 
   function reveal() {
@@ -44,6 +46,7 @@ export function setUpScreenReveals(screen, reveals, { canReveal, onComplete }) {
       if (stepIndex === steps.length) {
         window.removeEventListener('scroll', syncTimer);
         window.removeEventListener('resize', syncTimer);
+        window.visualViewport?.removeEventListener('resize', syncTimer);
         document.removeEventListener('visibilitychange', syncTimer);
       } else {
         syncTimer();
@@ -79,6 +82,7 @@ export function setUpScreenReveals(screen, reveals, { canReveal, onComplete }) {
 
   window.addEventListener('scroll', syncTimer, { passive: true });
   window.addEventListener('resize', syncTimer);
+  window.visualViewport?.addEventListener('resize', syncTimer);
   document.addEventListener('visibilitychange', syncTimer);
   syncTimer();
   return syncTimer;

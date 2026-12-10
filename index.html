@@ -13,49 +13,53 @@
   <body>
     <main>
       <section class="cover" aria-labelledby="cover-title" data-story-screen="intro">
-        <h1 id="cover-title" class="cover__title">
-          Вход только<br>для Ариши
-          <span class="cover__title-glow cover__pulse" aria-hidden="true">Вход только<br>для Ариши</span>
-        </h1>
-        <div class="cover__control">
-          <span class="cover__play-glow cover__play-pulse cover__pulse" aria-hidden="true"><span class="play-icon"></span></span>
-          <span class="cover__play-glow cover__afterglow" aria-hidden="true"><span class="play-icon"></span></span>
-          <button class="play-button cover__start" type="button" data-start disabled>
-            <span class="play-icon" aria-hidden="true"></span>
-            <span class="sr-only" data-label>Загрузка…</span>
-          </button>
+        <div class="story-screen__content cover__layout">
+          <h1 id="cover-title" class="cover__title">
+            Вход только<br>для Ариши
+            <span class="cover__title-glow cover__pulse" aria-hidden="true">Вход только<br>для Ариши</span>
+          </h1>
+          <div class="cover__control">
+            <span class="cover__play-glow cover__play-pulse cover__pulse" aria-hidden="true"><span class="play-icon"></span></span>
+            <span class="cover__play-glow cover__afterglow" aria-hidden="true"><span class="play-icon"></span></span>
+            <button class="play-button cover__start" type="button" data-start disabled>
+              <span class="play-icon" aria-hidden="true"></span>
+              <span class="sr-only" data-label>Загрузка…</span>
+            </button>
+          </div>
+          <p class="cover__hint">
+            <span>Лучше в наушниках</span>
+            <span class="cover__headphones" aria-hidden="true">
+              <span class="headphone-icon cover__headphones-glow cover__pulse"></span>
+              <span class="headphone-icon"></span>
+            </span>
+          </p>
+          <noscript><p>Пролистай вниз, чтобы читать дальше.</p></noscript>
         </div>
-        <p class="cover__hint">
-          <span>Лучше в наушниках</span>
-          <span class="cover__headphones" aria-hidden="true">
-            <span class="headphone-icon cover__headphones-glow cover__pulse"></span>
-            <span class="headphone-icon"></span>
-          </span>
-        </p>
-        <noscript><p>Пролистай вниз, чтобы читать дальше.</p></noscript>
       </section>
 
       <section class="opening-memory" aria-labelledby="opening-memory-date" data-story-screen="when-it-was">
-        <figure class="opening-memory__message">
-          <img src="/media/month-01/screenshots/after-first-kiss.webp" width="407" height="54" fetchpriority="high"
-            alt="У меня ощущение, блин, что мне всё, что было после 8 вечера, приснилось 😭" data-opening-photo>
-          <figcaption id="opening-memory-date" data-reveal-target="date">
-            <svg class="reveal-filter" width="0" height="0" aria-hidden="true">
-              <filter id="opening-reveal-filter" x="-25%" y="-100%" width="150%" height="300%" color-interpolation-filters="sRGB">
-                <feGaussianBlur in="SourceGraphic" stdDeviation="16"/>
-                <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 14 -4.5"/>
-              </filter>
-            </svg>
-            <span>5 сентября</span>
-          </figcaption>
-        </figure>
-        <p class="opening-memory__question" data-reveal-target="question">
-          <span>Ты помнишь<br>когда ты это сказала?</span>
-        </p>
+        <div class="story-screen__content opening-memory__layout">
+          <figure class="opening-memory__message">
+            <img src="/media/month-01/screenshots/after-first-kiss.webp" width="407" height="54" fetchpriority="high"
+              alt="У меня ощущение, блин, что мне всё, что было после 8 вечера, приснилось 😭" data-opening-photo>
+            <figcaption id="opening-memory-date" data-reveal-target="date">
+              <svg class="reveal-filter" width="0" height="0" aria-hidden="true">
+                <filter id="opening-reveal-filter" x="-25%" y="-100%" width="150%" height="300%" color-interpolation-filters="sRGB">
+                  <feGaussianBlur in="SourceGraphic" stdDeviation="16"/>
+                  <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 14 -4.5"/>
+                </filter>
+              </svg>
+              <span>5 сентября</span>
+            </figcaption>
+          </figure>
+          <p class="opening-memory__question" data-reveal-target="question">
+            <span>Ты помнишь<br>когда ты это сказала?</span>
+          </p>
+        </div>
       </section>
 
       <section class="first-kiss" aria-labelledby="first-kiss-title" data-story-screen="first-kiss">
-        <div class="first-kiss__layout">
+        <div class="story-screen__content first-kiss__layout">
           <svg class="reveal-filter" width="0" height="0" aria-hidden="true">
             <filter id="first-kiss-reveal-filter" x="-25%" y="-100%" width="150%" height="300%" color-interpolation-filters="sRGB">
               <feGaussianBlur in="SourceGraphic" stdDeviation="16"/>
@@ -81,7 +85,7 @@
             <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 14 -4.5"/>
           </filter>
         </svg>
-        <figure class="memory-screenshot__memory">
+        <figure class="story-screen__content">
           <div class="memory-screenshot__picture">
             <img src="/media/month-01/screenshots/first-love-sticker.webp" width="421" height="797"
               alt="Котики обнимаются в переписке, где у нас появились первые сердечки"
@@ -119,7 +123,7 @@
             <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 14 -4.5"/>
           </filter>
         </svg>
-        <figure>
+        <figure class="story-screen__content">
           <div class="memory-screenshot__picture">
             <img src="/media/month-01/screenshots/first-love-you-7-september.webp" width="392" height="450"
               alt="Переписка 7 сентября, где мы впервые сказали друг другу «Я тебя люблю»"

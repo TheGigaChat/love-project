@@ -192,7 +192,7 @@ test('the chat matches the reference layout and resumes its pending reveal on a 
   await expect(question).toHaveText('Ты помнишь когда ты это сказала?', { useInnerText: true });
   await expect(text).toHaveCSS('opacity', '0');
   const [screenBox, photoBox, dateBox, questionBox] = await Promise.all(
-    [chat, photo, text, question].map((element) => element.boundingBox()),
+    [chat.locator('.story-screen__content'), photo, text, question].map((element) => element.boundingBox()),
   );
   expect((photoBox.y - screenBox.y) / screenBox.height).toBeCloseTo(0.227, 2);
   expect((questionBox.y + questionBox.height / 2 - screenBox.y) / screenBox.height).toBeCloseTo(0.5, 2);
